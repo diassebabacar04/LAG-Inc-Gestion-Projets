@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FenetrePrincipale</class>
+ <widget class="QMainWindow" name="FenetrePrincipale">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1150</width><height>720</height></rect></property>
+  <property name="minimumSize"><size><width>900</width><height>600</height></size></property>
+  <property name="windowTitle"><string>LAG Inc.</string></property>
+  <property name="styleSheet"><string notr="true">QMainWindow { background-color: #f4f4f4; }
+QFrame#menuLateral { background-color: #1ba1e2; }
+QFrame#menuLateral QLabel { color: #ffffff; }
+QFrame#menuLateral QPushButton { background: transparent; color: #ffffff; border: none; text-align: left; padding: 9px 14px; font-size: 13px; }
+QFrame#menuLateral QPushButton:hover { background-color: #1690cc; }
+QFrame#menuLateral QPushButton:checked { background-color: #0f6e9e; font-weight: bold; }
+QFrame#menuLateral QPushButton#boutonDeconnexion { background-color: #bac8d3; color: #000000; border: 1px solid #23445d; border-radius: 10px; padding: 7px; font-weight: bold; text-align: center; }
+QStackedWidget#pileEcrans { background-color: #f4f4f4; }
+QStackedWidget#pileEcrans QLabel { color: #1a1a1a; }
+QStackedWidget#pileEcrans QLabel#labelErreur { color: #c00000; }
+QStackedWidget#pileEcrans QLabel#labelAide { color: #6e6e6e; }
+QStackedWidget#pileEcrans QLabel#labelInfo { background-color: #fff2cc; color: #000000; border: 1px solid #d6b656; border-radius: 6px; padding: 8px; }
+QStackedWidget#pileEcrans QFrame#cadreInfos, QStackedWidget#pileEcrans QFrame#cadreEstimees, QStackedWidget#pileEcrans QFrame#cadreReelles, QStackedWidget#pileEcrans QFrame#cadreDepassements { background-color: #ffffff; border: 1px solid #c4c4c4; border-radius: 6px; }
+QStackedWidget#pileEcrans QLineEdit, QStackedWidget#pileEcrans QComboBox { background-color: #ffffff; color: #000000; border: 1px solid #999999; border-radius: 3px; padding: 5px; }
+QStackedWidget#pileEcrans QLineEdit:focus, QStackedWidget#pileEcrans QComboBox:focus { border: 1px solid #008cff; }
+QStackedWidget#pileEcrans QPushButton { background-color: #008cff; color: #ffffff; border: 1px solid #666666; border-radius: 8px; padding: 7px 14px; font-weight: bold; }
+QStackedWidget#pileEcrans QPushButton:hover { background-color: #0077d9; }
+QStackedWidget#pileEcrans QPushButton[secondaire="true"] { background-color: #bac8d3; color: #000000; }
+QStackedWidget#pileEcrans QPushButton[danger="true"] { background-color: #e51400; color: #ffffff; }
+QStackedWidget#pileEcrans QPushButton[succes="true"] { background-color: #008a00; color: #ffffff; }
+QStackedWidget#pileEcrans QPushButton#boutonConnexion { font-size: 15px; padding: 10px; }
+QStackedWidget#pileEcrans QTableWidget, QStackedWidget#pileEcrans QTreeWidget, QStackedWidget#pileEcrans QListWidget { background-color: #ffffff; alternate-background-color: #f2f6fa; color: #000000; gridline-color: #d0d0d0; border: 1px solid #999999; selection-background-color: #cce8ff; selection-color: #000000; }
+QStackedWidget#pileEcrans QListWidget::item { background-color: #ffffff; border: 1px solid #c4c4c4; border-radius: 4px; padding: 6px; }
+QStackedWidget#pileEcrans QHeaderView::section { background-color: #e6e6e6; color: #000000; font-weight: bold; padding: 5px; border: 1px solid #c4c4c4; }
+QStackedWidget#pileEcrans QProgressBar { background-color: #ffffff; color: #000000; border: 1px solid #999999; border-radius: 4px; text-align: center; }
+QStackedWidget#pileEcrans QProgressBar::chunk { background-color: #008a00; }</string></property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="layoutCentral">
+    <property name="spacing"><number>0</number></property>
+    <property name="leftMargin"><number>0</number></property>
+    <property name="topMargin"><number>0</number></property>
+    <property name="rightMargin"><number>0</number></property>
+    <property name="bottomMargin"><number>0</number></property>
+    <item><widget class="QFrame" name="menuLateral"><property name="minimumSize"><size><width>210</width><height>0</height></size></property><property name="maximumSize"><size><width>210</width><height>16777215</height></size></property><layout class="QVBoxLayout" name="layoutMenu"><item><widget class="QLabel" name="labelLogo"><property name="text"><string>LAG Inc.</string></property><property name="font"><font><pointsize>18</pointsize><bold>true</bold></font></property></widget></item><item><widget class="QLabel" name="labelUtilisateur"><property name="text"><string></string></property><property name="font"><font><bold>true</bold></font></property></widget></item><item><widget class="QLabel" name="labelRole"><property name="text"><string></string></property></widget></item><item><spacer name="espaceAvantMenu"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>14</height></size></property></spacer></item><item><layout class="QVBoxLayout" name="layoutBoutonsMenu"><property name="spacing"><number>2</number></property></layout></item><item><spacer name="espaceMenu"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item><item><widget class="QPushButton" name="boutonDeconnexion"><property name="text"><string>Déconnexion</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item></layout></widget></item>
+    <item><widget class="QStackedWidget" name="pileEcrans"/></item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
