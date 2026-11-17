@@ -3,4 +3,5 @@
     <Platform Name="x64" />
   </Configurations>
   <Project Path="LAGInc.vcxproj" Id="1fbc4d26-eba3-4912-8f5a-acaaf3de6839" />
+  <Project Path="../LAGIncTests/LAGIncTests.vcxproj" Id="7e36209e-fc75-46ba-94a9-b138b394ab44" />
 </Solution>
