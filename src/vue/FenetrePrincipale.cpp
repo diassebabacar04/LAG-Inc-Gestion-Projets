@@ -1,173 +1,34 @@
 #include "FenetrePrincipale.h"
-#include "ui_FenetrePrincipale.h"
 
-#include "EcranConnexion.h"
-#include "EcranProjets.h"
-#include "EcranDetailProjet.h"
-#include "EcranKanban.h"
-#include "EcranMesTaches.h"
-#include "EcranFeuilleTemps.h"
-#include "EcranApprobations.h"
-#include "EcranTableauBord.h"
-#include "EcranModeles.h"
-#include "EcranUtilisateurs.h"
-
-#include "../controleur/AuthControleur.h"   // contrats d'Aziz
-#include "../controleur/Session.h"
-
-#include <QMessageBox>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QPushButton>
+#include <QStackedWidget>
+#include <QVBoxLayout>
+#include "EcranConnexion.h"
+#include "EcranMaquette.h"
+#include "controleur/AuthControleur.h"
+#include "controleur/Session.h"
 
-FenetrePrincipale::FenetrePrincipale(QWidget *parent)
-    : QMainWindow(parent), ui(new Ui::FenetrePrincipale)
-{
-    ui->setupUi(this);
+namespace {
 
-    // 1. Créer tous les écrans et les ranger dans la pile (QStackedWidget)
-    ecranConnexion = new EcranConnexion(this);
-    EcranProjets *ecranProjets = new EcranProjets(this);
-    EcranDetailProjet *ecranDetail = new EcranDetailProjet(this);
-    EcranKanban *ecranKanban = new EcranKanban(this);
-    EcranMesTaches *ecranMesTaches = new EcranMesTaches(this);
+// Couleurs des mockups : menu bleu à gauche, pages blanches.
+const char* STYLE = R"(
+    QWidget { font-size: 10pt; }
+    #menu { background: #1b9ad6; }
+    #menu QLabel { color: white; }
+    #menu QPushButton { color: white; background: transparent; border: none; text-align: left; padding: 8px 14px; }
+    #menu QPushButton:checked { background: rgba(255,255,255,0.25); border-radius: 6px; }
+    #menu QPushButton#deconnexion { background: white; color: #1b9ad6; text-align: center; border-radius: 6px; }
+    #titrePage { font-size: 18pt; font-weight: 600; }
+    #titreConnexion { font-size: 24pt; font-weight: 700; color: #1b9ad6; }
+    #sousTitre { color: #59636e; }
+    #message { color: #cf222e; }
+    #carte { background: white; border: 1px solid #d0d7de; border-radius: 8px; }
+    QPushButton#primaire { background: #1f883d; color: white; border-radius: 6px; padding: 6px 14px; }
+)";
 
-    ajouterEcran(Ecran::Connexion, ecranConnexion);
-    ajouterEcran(Ecran::Projets, ecranProjets);
-    ajouterEcran(Ecran::DetailProjet, ecranDetail);
-    ajouterEcran(Ecran::Kanban, ecranKanban);
-    ajouterEcran(Ecran::MesTaches, ecranMesTaches);
-    ajouterEcran(Ecran::FeuilleTemps, new EcranFeuilleTemps(this));
-    ajouterEcran(Ecran::Approbations, new EcranApprobations(this));
-    ajouterEcran(Ecran::TableauBord, new EcranTableauBord(this));
-    ajouterEcran(Ecran::Modeles, new EcranModeles(this));
-    ajouterEcran(Ecran::Utilisateurs, new EcranUtilisateurs(this));
-
-    // 2. Relier les signaux aux slots
-    connect(ecranConnexion, &EcranConnexion::connexionReussie,
-            this, &FenetrePrincipale::onConnexionReussie);
-    connect(ui->boutonDeconnexion, &QPushButton::clicked,
-            this, &FenetrePrincipale::onDeconnexionClique);
-
-    // Boutons de transition à l'intérieur des écrans (ex. « Ouvrir le projet »)
-    connect(ecranProjets, &EcranProjets::navigationDemandee, this, &FenetrePrincipale::afficher);
-    connect(ecranDetail, &EcranDetailProjet::navigationDemandee, this, &FenetrePrincipale::afficher);
-    connect(ecranKanban, &EcranKanban::navigationDemandee, this, &FenetrePrincipale::afficher);
-    connect(ecranMesTaches, &EcranMesTaches::navigationDemandee, this, &FenetrePrincipale::afficher);
-
-    // 3. Au démarrage : écran de connexion, sans menu
-    afficher(Ecran::Connexion);
-}
-
-FenetrePrincipale::~FenetrePrincipale()
-{
-    delete ui;
-}
-
-void FenetrePrincipale::ajouterEcran(Ecran ecran, QWidget *widget)
-{
-    ui->pileEcrans->addWidget(widget);
-    ecrans.insert(ecran, widget);
-}
-
-void FenetrePrincipale::afficher(Ecran ecran)
-{
-    // L'écran Connexion est accessible à tous. Les autres demandent une session
-    // ouverte ET la permission du Routeur, même si le menu cache déjà le bouton (ENF-05).
-    if (ecran != Ecran::Connexion) {
-        if (!Session::instance().estConnecte()) {
-            return;
-        }
-        Role role = Session::instance().utilisateur().role;
-        if (!Routeur::peutAcceder(role, ecran)) {
-            QMessageBox::warning(this, "Accès refusé",
-                                 "Vous n'avez pas accès à l'écran « " + titreEcran(ecran) + " ».");
-            mettreEnEvidence(ecranCourant);   // on remet le bon bouton en évidence
-            return;
-        }
-    }
-
-    ui->pileEcrans->setCurrentWidget(ecrans.value(ecran));
-    ui->menuLateral->setVisible(ecran != Ecran::Connexion);   // pas de menu avant la connexion
-    setWindowTitle("LAG Inc. – " + titreEcran(ecran));
-    ecranCourant = ecran;
-    mettreEnEvidence(ecran);
-}
-
-void FenetrePrincipale::onConnexionReussie()
-{
-    // L'AuthControleur a rempli la Session : on sait qui est connecté
-    const Utilisateur &utilisateur = Session::instance().utilisateur();
-    ui->labelUtilisateur->setText(utilisateur.prenom + " " + utilisateur.nom);
-    ui->labelRole->setText(texteRole(utilisateur.role));
-
-    construireMenu(utilisateur.role);
-    afficher(Routeur::ecranAccueil(utilisateur.role));   // écran d'accueil selon le rôle
-}
-
-void FenetrePrincipale::onDeconnexionClique()
-{
-    AuthControleur auth;
-    auth.deconnecter();          // vide la Session
-
-    viderMenu();
-    ui->labelUtilisateur->clear();
-    ui->labelRole->clear();
-    ecranConnexion->reinitialiser();
-    afficher(Ecran::Connexion);
-}
-
-void FenetrePrincipale::construireMenu(Role role)
-{
-    viderMenu();
-
-    // Un bouton par écran permis : la liste vient du Routeur (contrat d'Aziz)
-    for (Ecran ecran : Routeur::menu(role)) {
-        QPushButton *bouton = new QPushButton(titreEcran(ecran), ui->menuLateral);
-        bouton->setCheckable(true);   // « coché » = écran affiché (mis en évidence)
-        bouton->setCursor(Qt::PointingHandCursor);
-        ui->layoutBoutonsMenu->addWidget(bouton);
-        boutonsMenu.insert(ecran, bouton);
-
-        // Au clic, on affiche l'écran de ce bouton.
-        // [this, ecran] : la lambda garde une copie de « ecran » pour ce bouton précis.
-        connect(bouton, &QPushButton::clicked, this, [this, ecran]() {
-            afficher(ecran);
-        });
-    }
-}
-
-void FenetrePrincipale::viderMenu()
-{
-    for (QPushButton *bouton : boutonsMenu) {
-        delete bouton;   // supprime le bouton : Qt le retire aussi du menu
-    }
-    boutonsMenu.clear();
-}
-
-void FenetrePrincipale::mettreEnEvidence(Ecran ecran)
-{
-    for (Ecran cle : boutonsMenu.keys()) {
-        boutonsMenu.value(cle)->setChecked(cle == ecran);
-    }
-}
-
-QString FenetrePrincipale::titreEcran(Ecran ecran)
-{
-    switch (ecran) {
-    case Ecran::Connexion:    return "Connexion";
-    case Ecran::Projets:      return "Projets";
-    case Ecran::DetailProjet: return "Détail du projet";
-    case Ecran::Kanban:       return "Kanban";
-    case Ecran::MesTaches:    return "Mes tâches";
-    case Ecran::FeuilleTemps: return "Feuille de temps";
-    case Ecran::Approbations: return "Approbations";
-    case Ecran::TableauBord:  return "Tableau de bord";
-    case Ecran::Modeles:      return "Modèles";
-    case Ecran::Utilisateurs: return "Utilisateurs";
-    }
-    return "";
-}
-
-QString FenetrePrincipale::texteRole(Role role)
+QString texteRole(Role role)
 {
     switch (role) {
     case Role::Administrateur: return "Administrateur";
@@ -175,4 +36,104 @@ QString FenetrePrincipale::texteRole(Role role)
     case Role::Employe:        return "Employé";
     }
     return "";
+}
+
+}
+
+FenetrePrincipale::FenetrePrincipale(QWidget* parent) : QMainWindow(parent)
+{
+    setStyleSheet(STYLE);
+    resize(1200, 720);
+
+    m_connexion = new EcranConnexion;
+
+    // Menu de gauche.
+    auto* menu = new QWidget;
+    menu->setObjectName("menu");
+    menu->setFixedWidth(220);
+    auto* logo = new QLabel("LAG Inc.");
+    logo->setStyleSheet("font-size: 16pt; font-weight: 700;");
+    m_nom = new QLabel;
+    m_role = new QLabel;
+    m_menu = new QVBoxLayout;
+    auto* deconnexion = new QPushButton("Déconnexion");
+    deconnexion->setObjectName("deconnexion");
+    auto* m = new QVBoxLayout(menu);
+    m->addWidget(logo);
+    m->addWidget(m_nom);
+    m->addWidget(m_role);
+    m->addSpacing(16);
+    m->addLayout(m_menu);
+    m->addStretch();
+    m->addWidget(deconnexion);
+
+    // Un écran par mockup.
+    m_pages = new QStackedWidget;
+    for (Ecran e : { Ecran::Projets, Ecran::DetailProjet, Ecran::Kanban, Ecran::MesTaches, Ecran::FeuilleTemps,
+                     Ecran::Approbations, Ecran::TableauBord, Ecran::Modeles, Ecran::Utilisateurs }) {
+        EcranMaquette* ecran = creerEcran(e);
+        connect(ecran, &EcranMaquette::aller, this, &FenetrePrincipale::afficher);
+        m_ecrans.insert(e, ecran);
+        m_pages->addWidget(ecran);
+    }
+
+    m_espace = new QWidget;
+    auto* h = new QHBoxLayout(m_espace);
+    h->setContentsMargins(0, 0, 0, 0);
+    h->setSpacing(0);
+    h->addWidget(menu);
+    h->addWidget(m_pages, 1);
+
+    m_racine = new QStackedWidget;
+    m_racine->addWidget(m_connexion);
+    m_racine->addWidget(m_espace);
+    setCentralWidget(m_racine);
+    setWindowTitle(Routeur::titreFenetre(Ecran::Connexion));
+
+    connect(m_connexion, &EcranConnexion::connecte, this, &FenetrePrincipale::apresConnexion);
+    connect(deconnexion, &QPushButton::clicked, this, &FenetrePrincipale::deconnecter);
+}
+
+void FenetrePrincipale::apresConnexion()
+{
+    const Utilisateur& u = Session::instance().utilisateur();
+    m_nom->setText(u.prenom + " " + u.nom);
+    m_role->setText(texteRole(u.role));
+    construireMenu();
+    m_racine->setCurrentWidget(m_espace);
+    afficher(Routeur::ecranAccueil(u.role));
+}
+
+void FenetrePrincipale::construireMenu()
+{
+    while (QLayoutItem* item = m_menu->takeAt(0)) {
+        delete item->widget();
+        delete item;
+    }
+    for (Ecran e : Routeur::menu(Session::instance().utilisateur().role)) {   // seulement les boutons permis
+        auto* b = new QPushButton(Routeur::titre(e));
+        b->setCheckable(true);
+        b->setProperty("ecran", static_cast<int>(e));
+        connect(b, &QPushButton::clicked, this, [this, e] { afficher(e); });
+        m_menu->addWidget(b);
+    }
+}
+
+void FenetrePrincipale::afficher(Ecran ecran)
+{
+    if (!Routeur::peutAccederMaintenant(ecran) || !m_ecrans.contains(ecran)) return;
+    m_pages->setCurrentWidget(m_ecrans.value(ecran));
+    setWindowTitle(Routeur::titreFenetre(ecran));
+    for (int i = 0; i < m_menu->count(); ++i) {
+        auto* b = qobject_cast<QPushButton*>(m_menu->itemAt(i)->widget());
+        if (b) b->setChecked(b->property("ecran").toInt() == static_cast<int>(ecran));
+    }
+}
+
+void FenetrePrincipale::deconnecter()
+{
+    AuthControleur().deconnecter();
+    m_connexion->vider();
+    m_racine->setCurrentWidget(m_connexion);
+    setWindowTitle(Routeur::titreFenetre(Ecran::Connexion));
 }

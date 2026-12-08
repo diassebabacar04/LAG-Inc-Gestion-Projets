@@ -1,30 +1,24 @@
 #pragma once
+
 #include <QWidget>
 
-namespace Ui { class EcranConnexion; }
+class QLabel;
+class QLineEdit;
 
-// VUE : écran de connexion (US-01).
-// Il est affiché à l'intérieur de FenetrePrincipale, avant que le menu apparaisse.
-class EcranConnexion : public QWidget
-{
+// Écran de connexion (mockup figure 1). Appelle AuthControleur (Aziz).
+class EcranConnexion : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranConnexion(QWidget *parent = nullptr);
-    ~EcranConnexion();
-
-    // Vide les champs et le message d'erreur (appelé après une déconnexion)
-    void reinitialiser();
+    explicit EcranConnexion(QWidget* parent = nullptr);
+    void vider();
 
 signals:
-    // Émis quand AuthControleur::connecter a réussi.
-    // FenetrePrincipale lit alors l'utilisateur dans la Session.
-    void connexionReussie();
-
-private slots:
-    void onConnexionClique();
-    void effacerErreur();
+    void connecte();
 
 private:
-    Ui::EcranConnexion *ui;
+    void seConnecter();
+
+    QLineEdit* m_courriel;
+    QLineEdit* m_motDePasse;
+    QLabel* m_message;
 };
