@@ -9,7 +9,7 @@ private slots:
     {
         QCOMPARE(Routeur::ecranAccueil(Role::Administrateur), Ecran::Utilisateurs);
         QCOMPARE(Routeur::ecranAccueil(Role::Gestionnaire),   Ecran::Projets);
-        QCOMPARE(Routeur::ecranAccueil(Role::Employe),        Ecran::MesTaches);
+        QCOMPARE(Routeur::ecranAccueil(Role::Employe),        Ecran::Projets);   // sprint 4
     }
 
     void employeLimiteASesEcrans()
@@ -17,6 +17,14 @@ private slots:
         QVERIFY(Routeur::peutAcceder(Role::Employe, Ecran::FeuilleTemps));
         QVERIFY(!Routeur::peutAcceder(Role::Employe, Ecran::Approbations));
         QVERIFY(!Routeur::peutAcceder(Role::Employe, Ecran::Utilisateurs));
+    }
+
+    void employeOuvreProjetsEtKanban()   // sprint 4
+    {
+        QVERIFY(Routeur::peutAcceder(Role::Employe, Ecran::Projets));
+        QVERIFY(Routeur::peutAcceder(Role::Employe, Ecran::DetailProjet));
+        QVERIFY(Routeur::peutAcceder(Role::Employe, Ecran::Kanban));
+        QVERIFY(Routeur::menu(Role::Employe).contains(Ecran::Projets));
     }
 
     void seulAdminGereLesUtilisateurs()
