@@ -1,5 +1,5 @@
 -- =====================================================================
--- LAG Inc. — Données de démonstration (sprint 4)     Responsable : Almamy
+-- LAG Inc. — Données de démonstration (sprint 5)     Responsable : Almamy
 -- À exécuter après schema.sql. Mot de passe de tous les comptes : Demo123!
 -- (stocké tel quel pour le sprint 4, sans hachage).
 -- =====================================================================
@@ -47,3 +47,52 @@ INSERT INTO affectation (id_tache, id_utilisateur, date_affectation) VALUES
     (7, 4, '2026-10-01'),
     (8, 6, '2026-10-15'),
     (9, 6, '2026-10-02');
+
+-- ---------------------------------------------------------------------
+-- Sprint 5 : un gabarit, des feuilles de temps et des heures saisies.
+-- Aujourd'hui = mardi 1er décembre 2026 (semaine du lundi 30 novembre).
+-- ---------------------------------------------------------------------
+
+INSERT INTO modele_projet (id_modele, nom, description) VALUES
+    (1, 'Projet Web standard', 'Analyse, maquettes, développement et tests');
+
+INSERT INTO modele_tache (id_modele_tache, id_modele, id_parent_modele_tache, titre, heures_estimees) VALUES
+    (1, 1, NULL, 'Analyse',        10),
+    (2, 1, 1,    'Maquettes',       5),
+    (3, 1, NULL, 'Développement',  20),
+    (4, 1, 3,    'Interface',      12),
+    (5, 1, 3,    'Base de données', 8),
+    (6, 1, NULL, 'Tests',           8);
+
+-- Feuilles : 1 approuvée, 2 soumises (à approuver), 1 rejetée, 1 brouillon.
+INSERT INTO feuille_temps (id_feuille, id_utilisateur, id_gestionnaire_validation, debut_semaine, fin_semaine,
+                           statut, commentaire_rejet, date_decision) VALUES
+    (1, 4, 2,    '2026-11-16', '2026-11-22', 'Approuvee', NULL, '2026-11-23 09:15:00'),
+    (2, 4, NULL, '2026-11-23', '2026-11-29', 'Soumise',   NULL, NULL),
+    (3, 6, NULL, '2026-11-23', '2026-11-29', 'Soumise',   NULL, NULL),
+    (4, 6, 2,    '2026-11-16', '2026-11-22', 'Rejetee',
+        'Le mardi compte 14 h sur « Interface » : vérifier la saisie.', '2026-11-23 09:20:00'),
+    (5, 4, NULL, '2026-11-30', '2026-12-06', 'Brouillon', NULL, NULL);
+
+INSERT INTO saisie_heures (id_feuille, id_tache, date_travail, nb_heures, commentaire) VALUES
+    (1, 2, '2026-11-16', 4, 'Maquettes des écrans'),
+    (1, 2, '2026-11-17', 3, NULL),
+    (1, 4, '2026-11-18', 6, 'Modèle de données'),
+    (1, 4, '2026-11-19', 5, NULL),
+    (1, 7, '2026-11-20', 4, NULL),
+    (2, 4, '2026-11-23', 3, 'Corrections du modèle'),
+    (2, 4, '2026-11-24', 4, NULL),
+    (2, 7, '2026-11-25', 6, 'Contrôleurs'),
+    (2, 7, '2026-11-26', 6, NULL),
+    (2, 7, '2026-11-27', 2, NULL),
+    (3, 6, '2026-11-23', 7, 'Écrans Qt'),
+    (3, 6, '2026-11-24', 7, NULL),
+    (3, 6, '2026-11-25', 6, NULL),
+    (3, 8, '2026-11-26', 8, 'Tests unitaires'),
+    (3, 9, '2026-11-26', 4, 'Maquettes mobiles'),
+    (3, 8, '2026-11-27', 9, NULL),
+    (3, 9, '2026-11-27', 3, NULL),
+    (4, 6, '2026-11-16', 6, NULL),
+    (4, 6, '2026-11-17', 14, NULL),
+    (5, 7, '2026-11-30', 5, 'Logique d''affaires'),
+    (5, 4, '2026-12-01', 2, 'Revue du modèle');
