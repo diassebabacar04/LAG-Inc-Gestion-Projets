@@ -9,6 +9,7 @@
 #include <QTableWidget>
 #include <QTimer>
 #include <QVBoxLayout>
+#include "Dialogues.h"
 #include "controleur/UtilisateurControleur.h"
 
 namespace {
@@ -50,7 +51,7 @@ EcranUtilisateurs::EcranUtilisateurs(QWidget* parent) : QWidget(parent)
 
     auto* titreComptes = new QLabel("Tous les utilisateurs");
     titreComptes->setStyleSheet("font-size: 12pt; font-weight: 600;");
-    m_comptes = tableau({ "Nom", "Courriel", "Rôle", "Statut" });
+    m_comptes = tableau({ "Nom", "Courriel", "Rôle", "Statut", "Actions" });
 
     auto* l = new QVBoxLayout(this);
     l->setContentsMargins(24, 20, 24, 20);
@@ -129,7 +130,35 @@ void EcranUtilisateurs::recharger()
         auto* statut = cellule(u.actif ? "Actif" : "Inactif");
         statut->setForeground(QColor(u.actif ? "#1a7f37" : "#59636e"));
         m_comptes->setItem(i, 3, statut);
+
+        // Sprint 5 (US-05) : modifier ou désactiver (pas l'administrateur, pas un compte inactif).
+        m_comptes->removeCellWidget(i, 4);
+        if (!u.actif || u.role == Role::Administrateur) continue;
+        auto* modifier = new QPushButton("Modifier");
+        auto* desactiver = new QPushButton("Désactiver");
+        desactiver->setObjectName("danger");
+        auto* actions = new QWidget;
+        auto* a = new QHBoxLayout(actions);
+        a->setContentsMargins(4, 2, 4, 2);
+        a->addWidget(modifier);
+        a->addWidget(desactiver);
+        a->addStretch();
+        m_comptes->setCellWidget(i, 4, actions);
+
+        connect(modifier, &QPushButton::clicked, this, [this, u] {
+            DialogCompte d(u, this);
+            if (d.exec() == QDialog::Accepted) QTimer::singleShot(0, this, &EcranUtilisateurs::recharger);
+        });
+        connect(desactiver, &QPushButton::clicked, this, [this, u] {
+            if (QMessageBox::warning(this, "Désactiver le compte",
+                    "Désactiver définitivement le compte de " + u.prenom + " " + u.nom
+                    + " ?\nIl ne pourra plus jamais se connecter.",
+                    QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) return;
+            UtilisateurControleur().desactiver(u.id);
+            QTimer::singleShot(0, this, &EcranUtilisateurs::recharger);
+        });
     }
+    m_comptes->verticalHeader()->setDefaultSectionSize(38);
     m_comptes->resizeColumnsToContents();
     m_comptes->horizontalHeader()->setStretchLastSection(true);
 }

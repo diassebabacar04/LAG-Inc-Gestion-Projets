@@ -51,6 +51,10 @@ CarteKanban::CarteKanban(const Tache& tache, const QString& reference, const QSt
     if (gestion) {
         menu->addAction("Ajouter une sous-tâche", this, [this] { emit ajouterSousTache(m_tache.id); });
         menu->addAction("Assigner un employé…", this, [this] { emit assigner(m_tache.id); });
+        if (m_tache.idAssigne)
+            menu->addAction("Retirer l'assignation", this, [this] { emit retirerAssignation(m_tache.id); });
+        menu->addAction("Modifier…", this, [this] { emit modifier(m_tache.id); });
+        menu->addAction("Supprimer", this, [this] { emit supprimer(m_tache.id); });
         menu->addSeparator();
     }
     QMenu* deplacerVers = menu->addMenu("Déplacer vers");

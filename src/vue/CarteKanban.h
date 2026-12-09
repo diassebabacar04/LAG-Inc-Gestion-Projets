@@ -17,6 +17,9 @@ public:
 signals:
     void ajouterSousTache(int idTache);
     void assigner(int idTache);
+    void modifier(int idTache);              // sprint 5 (US-14)
+    void retirerAssignation(int idTache);    // sprint 5 (US-16)
+    void supprimer(int idTache);             // sprint 5 (US-14)
     void deplacer(int idTache, StatutTache vers);
 
 protected:

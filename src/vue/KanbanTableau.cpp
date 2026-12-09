@@ -67,6 +67,9 @@ void KanbanTableau::afficher(const Projet& projet, const QList<Tache>& taches,
         auto* carte = new CarteKanban(t, reference, titres.value(t.idParent), gestion);
         connect(carte, &CarteKanban::ajouterSousTache, this, &KanbanTableau::ajouterSousTache, Qt::QueuedConnection);
         connect(carte, &CarteKanban::assigner, this, &KanbanTableau::assigner, Qt::QueuedConnection);
+        connect(carte, &CarteKanban::modifier, this, &KanbanTableau::modifier, Qt::QueuedConnection);
+        connect(carte, &CarteKanban::retirerAssignation, this, &KanbanTableau::retirerAssignation, Qt::QueuedConnection);
+        connect(carte, &CarteKanban::supprimer, this, &KanbanTableau::supprimer, Qt::QueuedConnection);
         connect(carte, &CarteKanban::deplacer, this, &KanbanTableau::carteDeposee, Qt::QueuedConnection);
         m_colonnes.value(t.statut)->ajouterCarte(carte);
     }
