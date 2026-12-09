@@ -15,4 +15,5 @@ struct Tache {
     int idAssigne = 0;               // 0 = personne
     QString nomAssigne;              // "A. Sylla"
     QString initialesAssigne;        // "AS"
+    QString codeProjet;              // "PRJ-001" (rempli pour « Mes tâches »)
 };

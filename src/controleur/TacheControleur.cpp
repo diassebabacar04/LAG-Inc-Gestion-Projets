@@ -84,6 +84,7 @@ ResultatTache TacheControleur::changerStatut(int idTache, StatutTache vers)
 
 bool TacheControleur::peutDeplacer(const Utilisateur& u, const Projet& p, const Tache& t, StatutTache vers)
 {
+    if (u.role == Role::Administrateur) return true;
     if (u.role == Role::Gestionnaire) return u.id == p.idGestionnaire;
     if (u.role == Role::Employe) {
         return t.idAssigne != 0
@@ -129,4 +130,95 @@ QString TacheControleur::messageDeplacement(StatutTache vers, ResultatTache resu
         return "Vous pouvez déplacer seulement les tâches qui vous sont assignées.";
     }
     return message(resultat);
+}
+
+namespace {
+
+// Gestionnaire responsable du projet de la tâche ?
+bool responsableDe(const Tache& t)
+{
+    const auto projet = ProjetControleur().ouvrir(t.idProjet);
+    return projet && ProjetControleur::estResponsable(*projet);
+}
+
+double total(int id, const QMap<int, QList<const Tache*>>& enfants, const QMap<int, const Tache*>& parId,
+             QMap<int, double>& resultat)
+{
+    const QList<const Tache*> fils = enfants.value(id);
+    double somme = 0;
+    if (fils.isEmpty()) somme = parId.value(id)->heuresEstimees;
+    for (const Tache* f : fils) somme += total(f->id, enfants, parId, resultat);
+    resultat.insert(id, somme);
+    return somme;
+}
+
+}
+
+ResultatTache TacheControleur::modifier(int idTache, const QString& titre, const QString& description, double heures)
+{
+    TacheDao dao;
+    const auto tache = dao.trouver(idTache);
+    if (!tache) return ResultatTache::ErreurBD;
+    if (!responsableDe(*tache)) return ResultatTache::NonAutorise;
+    if (titre.trimmed().isEmpty()) return ResultatTache::TitreManquant;
+    if (heures < 0) return ResultatTache::HeuresInvalides;
+    return dao.modifier(idTache, titre.trimmed(), description, heures) ? ResultatTache::Succes : ResultatTache::ErreurBD;
+}
+
+ResultatTache TacheControleur::supprimer(int idTache)
+{
+    TacheDao dao;
+    const auto tache = dao.trouver(idTache);
+    if (!tache) return ResultatTache::ErreurBD;
+    if (!responsableDe(*tache)) return ResultatTache::NonAutorise;
+    return dao.supprimer(idTache) ? ResultatTache::Succes : ResultatTache::ErreurBD;
+}
+
+ResultatTache TacheControleur::retirerAssignation(int idTache)
+{
+    TacheDao dao;
+    const auto tache = dao.trouver(idTache);
+    if (!tache) return ResultatTache::ErreurBD;
+    if (!responsableDe(*tache)) return ResultatTache::NonAutorise;
+    return dao.retirerAssignation(idTache) ? ResultatTache::Succes : ResultatTache::ErreurBD;
+}
+
+QList<Utilisateur> TacheControleur::employesAssignables(int idTache)
+{
+    const auto tache = TacheDao().trouver(idTache);
+    QList<Utilisateur> liste;
+    for (const Utilisateur& e : UtilisateurDao().listerEmployesActifs()) {
+        if (!tache || e.id != tache->idAssigne) liste.append(e);
+    }
+    return liste;
+}
+
+QList<Tache> TacheControleur::mesTaches()
+{
+    const Session& s = Session::instance();
+    if (!s.estConnecte() || s.utilisateur().role != Role::Employe) return {};
+    return TacheDao().listerPourEmploye(s.utilisateur().id);
+}
+
+QMap<int, double> TacheControleur::totaux(const QList<Tache>& taches)
+{
+    QMap<int, QList<const Tache*>> enfants;
+    QMap<int, const Tache*> parId;
+    for (const Tache& t : taches) parId.insert(t.id, &t);
+    for (const Tache& t : taches) {
+        if (t.idParent != 0 && parId.contains(t.idParent)) enfants[t.idParent].append(&t);
+    }
+    QMap<int, double> resultat;
+    for (const Tache& t : taches) {
+        if (t.idParent == 0 || !parId.contains(t.idParent)) total(t.id, enfants, parId, resultat);
+    }
+    return resultat;
+}
+
+int TacheControleur::pourcentageTerminees(const QList<Tache>& taches)
+{
+    if (taches.isEmpty()) return 0;
+    int terminees = 0;
+    for (const Tache& t : taches) if (t.statut == StatutTache::Terminee) ++terminees;
+    return qRound(100.0 * terminees / taches.size());
 }

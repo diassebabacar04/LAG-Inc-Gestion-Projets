@@ -9,8 +9,9 @@ namespace {
 
 const char* SELECT_TACHE =
     "SELECT t.id_tache, t.id_projet, t.id_tache_parent, t.titre, t.description, "
-    "       t.heures_estimees, t.statut, a.id_utilisateur, u.prenom, u.nom "
+    "       t.heures_estimees, t.statut, a.id_utilisateur, u.prenom, u.nom, p.code "
     "FROM tache t "
+    "JOIN projet p ON p.id_projet = t.id_projet "
     "LEFT JOIN affectation a ON a.id_tache = t.id_tache "
     "LEFT JOIN utilisateur u ON u.id_utilisateur = a.id_utilisateur ";
 
@@ -31,6 +32,7 @@ Tache lire(const QSqlQuery& q)
         t.nomAssigne       = prenom.left(1) + ". " + nom;
         t.initialesAssigne = (prenom.left(1) + nom.left(1)).toUpper();
     }
+    t.codeProjet = q.value(10).toString();
     return t;
 }
 
@@ -109,4 +111,43 @@ bool TacheDao::assigner(int idTache, int idEmploye)
         return false;
     }
     return db.commit();
+}
+
+bool TacheDao::modifier(int idTache, const QString& titre, const QString& description, double heures)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("UPDATE tache SET titre = :titre, description = :desc, heures_estimees = :heures "
+              "WHERE id_tache = :id");
+    q.bindValue(":titre", titre);
+    q.bindValue(":desc", description);
+    q.bindValue(":heures", heures);
+    q.bindValue(":id", idTache);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return true;
+}
+
+bool TacheDao::supprimer(int idTache)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("DELETE FROM tache WHERE id_tache = :id");
+    q.bindValue(":id", idTache);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return q.numRowsAffected() == 1;
+}
+
+bool TacheDao::retirerAssignation(int idTache)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("DELETE FROM affectation WHERE id_tache = :id");
+    q.bindValue(":id", idTache);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return true;
+}
+
+QList<Tache> TacheDao::listerPourEmploye(int idEmploye)
+{
+    return lister("WHERE a.id_utilisateur = :id", idEmploye);
 }
