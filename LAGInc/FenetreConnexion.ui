@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FenetreConnexionClass</class>
+ <widget class="QDialog" name="FenetreConnexionClass">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>640</width><height>480</height></rect>
+  </property>
+  <property name="minimumSize">
+   <size><width>520</width><height>440</height></size>
+  </property>
+  <property name="windowTitle">
+   <string>LAG Inc. – Connexion</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QDialog#FenetreConnexionClass { background-color: #f4f4f4; }
+QDialog#FenetreConnexionClass &gt; QLabel { color: #000000; }
+QDialog#FenetreConnexionClass &gt; QLabel#labelStatutPublic { background-color: #6c7a89; color: #ffffff; font-weight: bold; border-radius: 10px; padding: 4px 12px; }
+QLineEdit { background-color: #ffffff; color: #000000; border: 1px solid #999999; padding: 6px; font-size: 12px; }
+QLineEdit:focus { border: 1px solid #008cff; }
+QPushButton#boutonConnexion { background-color: #008cff; color: #ffffff; font-size: 16px; font-weight: bold; border: 1px solid #666666; border-radius: 10px; padding: 8px; }
+QPushButton#boutonConnexion:hover { background-color: #0077d9; }
+QPushButton#boutonCreerCompte { border: none; background: transparent; color: #1a8cff; text-decoration: underline; }
+QDialog#FenetreConnexionClass &gt; QLabel#labelErreur { color: #c00000; }</string>
+  </property>
+  <layout class="QVBoxLayout" name="layoutPrincipal">
+   <item>
+    <layout class="QHBoxLayout" name="layoutBandeau">
+     <item>
+      <spacer name="espaceBandeau">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QLabel" name="labelStatutPublic">
+       <property name="text"><string>Public (non connecté)</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="espaceHaut">
+     <property name="orientation"><enum>Qt::Vertical</enum></property>
+     <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+    </spacer>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layoutCentrage">
+     <item>
+      <spacer name="espaceGauche">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+      </spacer>
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="layoutFormulaire">
+       <property name="spacing"><number>8</number></property>
+       <item>
+        <widget class="QLabel" name="labelTitre">
+         <property name="font"><font><pointsize>24</pointsize><bold>true</bold></font></property>
+         <property name="text"><string>LAG Inc.</string></property>
+         <property name="alignment"><set>Qt::AlignCenter</set></property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="espaceSousTitre">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>20</width><height>12</height></size></property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelCourriel">
+         <property name="text"><string>Courriel</string></property>
+         <property name="alignment"><set>Qt::AlignCenter</set></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="champCourriel">
+         <property name="minimumSize"><size><width>280</width><height>0</height></size></property>
+         <property name="maximumSize"><size><width>280</width><height>16777215</height></size></property>
+         <property name="placeholderText"><string>exemple@lag.com</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelMotDePasse">
+         <property name="text"><string>Mot de passe</string></property>
+         <property name="alignment"><set>Qt::AlignCenter</set></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="champMotDePasse">
+         <property name="minimumSize"><size><width>280</width><height>0</height></size></property>
+         <property name="maximumSize"><size><width>280</width><height>16777215</height></size></property>
+         <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+         <property name="placeholderText"><string>Mot de passe</string></property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="espaceAvantBouton">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>20</width><height>8</height></size></property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="boutonConnexion">
+         <property name="minimumSize"><size><width>280</width><height>40</height></size></property>
+         <property name="maximumSize"><size><width>280</width><height>40</height></size></property>
+         <property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property>
+         <property name="text"><string>Se connecter</string></property>
+         <property name="default"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="labelErreur">
+         <property name="text"><string/></property>
+         <property name="alignment"><set>Qt::AlignCenter</set></property>
+         <property name="wordWrap"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="boutonCreerCompte">
+         <property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property>
+         <property name="text"><string>Pas de compte ? Créer un compte</string></property>
+         <property name="autoDefault"><bool>false</bool></property>
+         <property name="flat"><bool>true</bool></property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <spacer name="espaceDroite">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="espaceBas">
+     <property name="orientation"><enum>Qt::Vertical</enum></property>
+     <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>champCourriel</tabstop>
+  <tabstop>champMotDePasse</tabstop>
+  <tabstop>boutonConnexion</tabstop>
+  <tabstop>boutonCreerCompte</tabstop>
+ </tabstops>
+ <resources/>
+ <connections/>
+</ui>
