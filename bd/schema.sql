@@ -1,8 +1,11 @@
 -- =====================================================================
--- LAG Inc. — Schéma de la base (sprint 3, #46)      Responsable : Almamy
--- MySQL 8. Rejouable : supprime et recrée la base.
--- Les 10 tables du diagramme de base de données du sprint 1.
--- Statuts : voir « Valeurs fixes » du plan commun du sprint 3.
+-- LAG Inc. — Schéma de la base (sprint 4)          Responsable : Almamy
+-- MySQL 8 / MariaDB. Rejouable : supprime et recrée la base.
+-- Sprint 4 :
+--   * utilisateur.id_role peut être NULL : une demande d'inscription
+--     = id_role NULL et actif = 0, en attente de l'administrateur.
+--   * tache.statut : 5 colonnes du Kanban (AFaire, Prete, EnCours,
+--     EnRevue, Terminee). Une nouvelle tâche commence en AFaire.
 -- =====================================================================
 
 DROP DATABASE IF EXISTS lag_gestion;
@@ -16,12 +19,12 @@ CREATE TABLE role (
 
 CREATE TABLE utilisateur (
     id_utilisateur     INT AUTO_INCREMENT PRIMARY KEY,
-    id_role            INT NOT NULL,
+    id_role            INT NULL,
     nom                VARCHAR(100) NOT NULL,
     prenom             VARCHAR(100) NOT NULL,
     courriel           VARCHAR(255) NOT NULL UNIQUE,
     mot_de_passe_hash  VARCHAR(255) NOT NULL,
-    actif              BOOLEAN NOT NULL DEFAULT TRUE,
+    actif              BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT fk_utilisateur_role FOREIGN KEY (id_role) REFERENCES role (id_role)
 ) ENGINE=InnoDB;
 
@@ -67,22 +70,14 @@ CREATE TABLE tache (
     titre            VARCHAR(150) NOT NULL,
     description      TEXT,
     heures_estimees  DECIMAL(7,2) NOT NULL DEFAULT 0,
-    statut           VARCHAR(30) NOT NULL DEFAULT 'Active',
+    statut           VARCHAR(30) NOT NULL DEFAULT 'AFaire',
     CONSTRAINT ck_tache_heures CHECK (heures_estimees >= 0),
-    CONSTRAINT ck_tache_statut CHECK (statut IN ('Active', 'EnAttente', 'EnRevision', 'Fermee')),
+    CONSTRAINT ck_tache_statut CHECK (statut IN ('AFaire', 'Prete', 'EnCours', 'EnRevue', 'Terminee')),
     CONSTRAINT fk_tache_projet FOREIGN KEY (id_projet) REFERENCES projet (id_projet) ON DELETE CASCADE,
     CONSTRAINT fk_tache_parent FOREIGN KEY (id_tache_parent) REFERENCES tache (id_tache) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Membres d'un projet (employés qui peuvent y recevoir des tâches).
-CREATE TABLE membre_projet (
-    id_projet       INT NOT NULL,
-    id_utilisateur  INT NOT NULL,
-    PRIMARY KEY (id_projet, id_utilisateur),
-    CONSTRAINT fk_membre_projet FOREIGN KEY (id_projet) REFERENCES projet (id_projet) ON DELETE CASCADE,
-    CONSTRAINT fk_membre_utilisateur FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id_utilisateur)
-) ENGINE=InnoDB;
-
+-- Sprint 4 : un seul employé par tâche (règle appliquée par TacheDao::assigner).
 CREATE TABLE affectation (
     id_affectation    INT AUTO_INCREMENT PRIMARY KEY,
     id_tache          INT NOT NULL,
