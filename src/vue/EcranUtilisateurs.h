@@ -1,18 +1,21 @@
 #pragma once
+
 #include <QWidget>
 
-namespace Ui { class EcranUtilisateurs; }
+class QLabel;
+class QTableWidget;
 
-// VUE : Gestion des utilisateurs par l'administrateur (US-04, US-05)
-// Sprint 3 : données fictives seulement (elles sont écrites dans EcranUtilisateurs.ui).
-class EcranUtilisateurs : public QWidget
-{
+// Écran Utilisateurs de l'administrateur (mockup figure 9) :
+// demandes d'inscription en attente (sprint 4) + liste des comptes.
+class EcranUtilisateurs : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranUtilisateurs(QWidget *parent = nullptr);
-    ~EcranUtilisateurs();
+    explicit EcranUtilisateurs(QWidget* parent = nullptr);
+    void recharger();
 
 private:
-    Ui::EcranUtilisateurs *ui;
+    QLabel* m_titreDemandes;
+    QLabel* m_aucuneDemande;
+    QTableWidget* m_demandes;
+    QTableWidget* m_comptes;
 };

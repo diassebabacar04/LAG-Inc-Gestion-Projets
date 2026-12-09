@@ -1,31 +1,32 @@
-# LAG Inc. — Gestion de projets (sprint 3)
+# LAG Inc. — Gestion de projets (sprint 4)
 
 Application de bureau C++ / Qt 6 / MySQL 8 (patron MVC), cours 6GEI505 — UQAC.
 
-Sprint 3 : l'application s'ouvre sous Windows 11 et se connecte à MySQL. Un compte de démo se connecte, arrive sur l'écran d'accueil de son rôle et passe d'un écran permis à l'autre par le menu. Tous les écrans des mockups existent, avec des données fictives (sauf la connexion). User stories : US-01, US-02, US-07.
+Sprint 4 : inscription validée par l'administrateur, création de projet, tâches et sous-tâches, assignation, et Kanban à 5 colonnes avec glisser-déposer, au look GitHub.
 
-## 1. Installer la base (Almamy, #46)
+## 1. Installer la base (Almamy)
 
-Dans MySQL Workbench (File > Run SQL Script, ou coller le script puis **Run Script**), depuis le dossier du projet :
+Dans un terminal (ou MySQL Workbench > File > Run SQL Script), depuis le dossier du projet :
 
 ```
 mysql -u root -p < bd/schema.sql
 mysql -u root -p < bd/donnees_demo.sql
 ```
 
-`schema.sql` supprime puis recrée la base `lag_gestion` (10 tables) : on peut le relancer avant chaque démo.
+Le premier script supprime puis recrée la base `lag_gestion` : on peut le relancer avant chaque démo.
 
-## 2. Compiler et lancer (Bamba, #47)
+**Base vierge** (seulement l'administrateur `admin@lag.com` / `Demo123!`, sans exemples) : exécuter `bd/schema.sql` puis **`bd/donnees_vierges.sql`** au lieu de `donnees_demo.sql`.
 
-1. Ouvrir `CMakeLists.txt` dans **Qt Creator** (Accueil > Ouvrir…), kit **Qt 6 MinGW 64 bits**, puis **Configurer le projet**.
-2. Compiler (**Ctrl+B**), choisir la cible **lag_app**.
-3. Copier `config.exemple.ini` en **`config.ini`** à côté de `lag_app.exe` et y mettre le mot de passe MySQL.
-4. Lancer avec **▶** (Ctrl+R).
-5. **Pilote MySQL sous Windows** : si « Driver not loaded » apparaît, copier `libmysql.dll` (dossier `lib` de MySQL Server) à côté de `lag_app.exe`.
+## 2. Compiler et lancer (Bamba)
+
+1. Ouvrir `CMakeLists.txt` dans **Qt Creator** (kit Qt 6, MSVC ou MinGW 64 bits).
+2. Compiler la cible **lag_app**.
+3. Copier `config.exemple.ini` en **`config.ini`** à côté de `lag_app.exe`, puis y mettre le mot de passe MySQL.
+4. **Pilote MySQL sous Windows** : si le message « Driver not loaded » apparaît, copier `libmysql.dll` (dossier `lib` de MySQL Server ou MySQL Connector/C) à côté de `lag_app.exe`. Le pilote `qsqlmysql.dll` doit aussi être présent dans `plugins/sqldrivers` de Qt.
 
 ## 3. Tests (Bamba)
 
-Les tests recréent une base séparée **`lag_test`** : `lag_gestion` reste intacte.
+Les tests recréent une base séparée **`lag_test`**, ce qui laisse `lag_gestion` intacte.
 
 ```
 set LAG_TEST_UTILISATEUR=root
@@ -35,36 +36,49 @@ ctest --test-dir build
 
 | Test | Ce qu'il vérifie |
 |---|---|
-| `test_liaison_bd` | Les 6 cas du plan : connexion ouverte, admin trouvé, employé connecté, compte inactif refusé, mauvais mot de passe, courriel inconnu (+ script rejouable) |
-| `test_routeur` (Aziz) | Écran d'accueil et écrans permis pour les 3 rôles |
+| `test_bd` | Scripts rejouables, un seul admin, une demande en attente, 5 statuts |
+| `test_routeur` | Écrans permis par rôle |
+| `test_inscription` | Inscription, compte en attente, acceptation ou refus par l'admin |
+| `test_projets` | Création de projet (code unique, dates, heures), visibilité par rôle |
+| `test_taches` | Tâches, sous-tâches, numérotation 1.1.1, assignation, règles du Kanban |
+| `test_kanban_vue` | Dépôt d'une carte dans une colonne : statut changé et tableau rechargé |
+| `test_scenario_demo` | Le scénario de démo complet ci-dessous |
+
+`capture_ecrans` enregistre une image de chaque écran dans `captures/`.
 
 ## 4. Comptes de démo (mot de passe : `Demo123!`)
 
-| Courriel | Rôle | Écran d'accueil | Boutons du menu |
-|---|---|---|---|
-| admin@lag.com | Administrateur | Utilisateurs | Projets, Tableau de bord, Utilisateurs |
-| bdiasse@lag.com | Gestionnaire | Projets | Projets, Modèles, Approbations, Tableau de bord |
-| blo@lag.com | Gestionnaire | Projets | Idem |
-| asylla@lag.com | Employé | Mes tâches | Mes tâches, Feuille de temps |
-| abenbrahim@lag.com | Employé (inactif) | — | Connexion refusée |
+| Courriel | Rôle | Remarque |
+|---|---|---|
+| admin@lag.com | Administrateur | Le seul administrateur |
+| bdiasse@lag.com | Gestionnaire | Responsable de PRJ-001 |
+| blo@lag.com | Gestionnaire | Responsable de PRJ-002 et PRJ-003 |
+| asylla@lag.com | Employé | Tâches sur PRJ-001 |
+| fdiop@lag.com | Employé | Tâches sur PRJ-001 et PRJ-002 |
+| abenbrahim@lag.com | Employé | Compte désactivé |
+| kndiaye@lag.com | — | Demande d'inscription en attente |
 
-## 5. Scénario de démo (3 minutes)
+## 5. Scénario de démo (environ 5 minutes)
 
-1. `abenbrahim@lag.com` : « Courriel ou mot de passe invalide. » (compte inactif, US-01).
-2. `admin@lag.com` : arrive sur **Utilisateurs**, 3 boutons dans le menu (US-02).
-3. Déconnexion, puis `bdiasse@lag.com` : arrive sur **Projets**. **Ouvrir PRJ-001** > **Vue Kanban** > retour.
-4. Déconnexion, puis `asylla@lag.com` : arrive sur **Mes tâches**, seulement 2 boutons.
+1. **Inscription :** sur l'écran Connexion, cliquer sur « Pas de compte ? Créer un compte » et inscrire *Moussa Traore* (`mtraore@lag.com`). Essayer de se connecter : le message « Compte en attente de validation par l'administrateur » s'affiche.
+2. **Validation :** se connecter avec `admin@lag.com`. Dans l'écran Utilisateurs, choisir **Employé** pour Moussa et cliquer sur **Accepter**. On peut aussi montrer **Refuser** sur la demande de Karim.
+3. **Projet :** se connecter avec `bdiasse@lag.com`, cliquer sur **+ Nouveau projet**, puis créer `PRJ-004` « Refonte intranet ».
+4. **Tâches :** cliquer sur **+ Ajouter une tâche** pour créer « Conception ». Sur sa carte, ouvrir le menu **⋯** et choisir **Ajouter une sous-tâche** pour créer « Maquettes ». Dans le menu **⋯** de « Maquettes », choisir **Assigner un employé** puis Moussa.
+5. **Kanban :** glisser des cartes d'une colonne à l'autre. Le bouton **Liste** affiche l'arbre (1, 1.1…).
+6. **Employé :** se connecter avec `mtraore@lag.com` et ouvrir PRJ-004. Glisser « Maquettes » jusqu'à **En revue**. Essayer **Terminée** : c'est refusé. Essayer une carte qui ne lui est pas assignée : c'est refusé aussi.
+7. **Validation :** se reconnecter avec `bdiasse@lag.com` et glisser « Maquettes » dans **Terminée**.
 
 ## 6. Qui possède quels fichiers
 
 | Membre | Fichiers |
 |---|---|
-| Almamy (BD, #46) | `bd/` |
-| Aziz (backend, #44) | `src/modele/`, `src/dao/`, `src/controleur/`, `tests/test_routeur.cpp` |
-| Babacar (interface, #45) | `src/vue/` |
-| Bamba (intégration et tests, #47) | `CMakeLists.txt`, `config.exemple.ini`, `.gitignore`, `.github/`, `README.md`, `src/main.cpp`, `src/commun/`, `tests/BdTest.h`, `tests/test_liaison_bd.cpp`, `docs/gestion/` |
+| Almamy (BD) | `bd/` |
+| Aziz (backend) | `src/modele/`, `src/dao/`, `src/controleur/` |
+| Babacar (interface) | `src/vue/` |
+| Bamba (intégration et tests) | `CMakeLists.txt`, `config.exemple.ini`, `src/main.cpp`, `src/commun/`, `tests/`, `README.md`, `docs/gestion/` |
 
-## 7. Écarts connus
+## 7. Écarts connus avec le cahier des charges (à noter dans le rapport du sprint 4)
 
-- Mots de passe stockés tels quels, sans hachage (ENF-03, US-01 critère 3).
-- Une branche par issue de couche au lieu d'une par user story.
+- **Mots de passe :** ils sont stockés tels quels, sans hachage (ENF-03, US-01 critère 3, US-04 critère 3). Pour corriger, il suffit de changer `src/modele/Securite.cpp`.
+- **Statuts des tâches :** il y en a 5, comme GitHub (À faire, Prête, En cours, En revue, Terminée), au lieu des 4 de US-15 et des mockups 3 et 4.
+- **Création des comptes :** elle se fait par inscription validée par l'admin, au lieu d'être faite directement par l'admin (US-04).

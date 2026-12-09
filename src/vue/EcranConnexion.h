@@ -5,7 +5,7 @@
 class QLabel;
 class QLineEdit;
 
-// Écran de connexion (mockup figure 1). Appelle AuthControleur (Aziz).
+// Écran de connexion (mockup figure 1) + lien « Créer un compte » (sprint 4).
 class EcranConnexion : public QWidget {
     Q_OBJECT
 public:
@@ -17,8 +17,6 @@ signals:
 
 private:
     void seConnecter();
-
-    QLineEdit* m_courriel;
-    QLineEdit* m_motDePasse;
+    QLineEdit *m_courriel, *m_motDePasse;
     QLabel* m_message;
 };
