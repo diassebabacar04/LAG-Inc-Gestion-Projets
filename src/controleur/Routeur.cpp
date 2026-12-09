@@ -7,7 +7,7 @@ Ecran Routeur::ecranAccueil(Role role)
     switch (role) {
     case Role::Administrateur: return Ecran::Utilisateurs;
     case Role::Gestionnaire:   return Ecran::Projets;
-    case Role::Employe:        return Ecran::MesTaches;
+    case Role::Employe:        return Ecran::Projets;   // sprint 4 : ses projets et leur Kanban
     }
     return Ecran::Connexion;
 }
@@ -35,7 +35,11 @@ bool Routeur::peutAcceder(Role role, Ecran ecran)
             || ecran == Ecran::TableauBord;
 
     case Role::Employe:
-        return ecran == Ecran::MesTaches
+        // Sprint 4 : l'employé ouvre les projets où il a une tâche et déplace ses cartes.
+        return ecran == Ecran::Projets
+            || ecran == Ecran::DetailProjet
+            || ecran == Ecran::Kanban
+            || ecran == Ecran::MesTaches
             || ecran == Ecran::FeuilleTemps;
     }
     return false;

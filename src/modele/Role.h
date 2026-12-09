@@ -9,5 +9,8 @@ enum class Role { Administrateur, Gestionnaire, Employe };
 // "Administrateur", "Gestionnaire" ou "Employe". Inconnu -> Employe (le moins de droits).
 Role roleDepuisTexte(const QString& nomRole);
 
+// Role -> valeur stockée en BD : "Administrateur", "Gestionnaire", "Employe".
+QString roleVersBd(Role role);
+
 // Role -> texte affiché à l'écran : "Administrateur", "Gestionnaire", "Employé".
 QString roleEnTexte(Role role);
