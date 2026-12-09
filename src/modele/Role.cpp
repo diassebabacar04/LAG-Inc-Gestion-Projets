@@ -7,6 +7,16 @@ Role roleDepuisTexte(const QString& nomRole)
     return Role::Employe;
 }
 
+QString roleVersBd(Role role)
+{
+    switch (role) {
+    case Role::Administrateur: return "Administrateur";
+    case Role::Gestionnaire:   return "Gestionnaire";
+    case Role::Employe:        return "Employe";
+    }
+    return "Employe";
+}
+
 QString roleEnTexte(Role role)
 {
     switch (role) {
