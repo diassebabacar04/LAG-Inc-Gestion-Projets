@@ -143,7 +143,11 @@ private slots:
         const Utilisateur e = personne(4, Role::Employe);
         QVERIFY(!TacheControleur::peutDeplacer(e, projetDe(2), tacheDe(6), StatutTache::EnCours));
         QVERIFY(!TacheControleur::peutDeplacer(e, projetDe(2), tacheDe(0), StatutTache::EnCours));   // non assignée
-        QVERIFY(!TacheControleur::peutDeplacer(personne(1, Role::Administrateur), projetDe(2), tacheDe(4), StatutTache::EnCours));
+    }
+
+    void peutDeplacer_administrateur_tout()   // sprint 5 : US-15 crit 2
+    {
+        QVERIFY(TacheControleur::peutDeplacer(personne(1, Role::Administrateur), projetDe(2), tacheDe(4), StatutTache::Terminee));
     }
 
     // ---- Changement de statut en base ----

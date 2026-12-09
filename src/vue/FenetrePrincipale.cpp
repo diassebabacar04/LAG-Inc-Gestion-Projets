@@ -8,9 +8,15 @@
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
+#include "Dialogues.h"
+#include "EcranApprobations.h"
 #include "EcranConnexion.h"
 #include "EcranDetailProjet.h"
+#include "EcranFeuilleTemps.h"
+#include "EcranMesTaches.h"
+#include "EcranModeles.h"
 #include "EcranProjets.h"
+#include "EcranTableauBord.h"
 #include "EcranUtilisateurs.h"
 #include "controleur/AuthControleur.h"
 #include "controleur/Session.h"
@@ -33,6 +39,7 @@ FenetrePrincipale::FenetrePrincipale(QWidget* parent) : QMainWindow(parent)
     m_boutonsMenu = new QVBoxLayout;
     m_boutonsMenu->setSpacing(2);
     m_groupeMenu = new QButtonGroup(this);
+    auto* motDePasse = new QPushButton("Mon mot de passe");   // sprint 5 (US-03)
     auto* deconnexion = new QPushButton("Déconnexion");
     deconnexion->setObjectName("boutonDeconnexion");
 
@@ -45,6 +52,7 @@ FenetrePrincipale::FenetrePrincipale(QWidget* parent) : QMainWindow(parent)
     m->addSpacing(16);
     m->addLayout(m_boutonsMenu);
     m->addStretch();
+    m->addWidget(motDePasse);
     m->addWidget(deconnexion);
 
     // ---- Écrans ----
@@ -56,9 +64,16 @@ FenetrePrincipale::FenetrePrincipale(QWidget* parent) : QMainWindow(parent)
     m_ecrans.insert(Ecran::DetailProjet, m_detail);
     m_ecrans.insert(Ecran::Kanban, m_detail);
     m_ecrans.insert(Ecran::Utilisateurs, m_utilisateurs);
-    for (Ecran e : { Ecran::MesTaches, Ecran::FeuilleTemps, Ecran::Approbations, Ecran::TableauBord, Ecran::Modeles }) {
-        m_ecrans.insert(e, pageAVenir(Routeur::titre(e)));
-    }
+    m_mesTaches = new EcranMesTaches;
+    m_feuille = new EcranFeuilleTemps;
+    m_approbations = new EcranApprobations;
+    m_tableauBord = new EcranTableauBord;
+    m_modeles = new EcranModeles;
+    m_ecrans.insert(Ecran::MesTaches, m_mesTaches);
+    m_ecrans.insert(Ecran::FeuilleTemps, m_feuille);
+    m_ecrans.insert(Ecran::Approbations, m_approbations);
+    m_ecrans.insert(Ecran::TableauBord, m_tableauBord);
+    m_ecrans.insert(Ecran::Modeles, m_modeles);
     for (QWidget* w : m_ecrans) if (m_pages->indexOf(w) < 0) m_pages->addWidget(w);
 
     m_espace = new QWidget;
@@ -79,22 +94,10 @@ FenetrePrincipale::FenetrePrincipale(QWidget* parent) : QMainWindow(parent)
     connect(deconnexion, &QPushButton::clicked, this, &FenetrePrincipale::deconnecter);
     connect(m_projets, &EcranProjets::projetChoisi, this, &FenetrePrincipale::ouvrirProjet);
     connect(m_detail, &EcranDetailProjet::retour, this, [this] { afficher(Ecran::Projets); });
-}
-
-QWidget* FenetrePrincipale::pageAVenir(const QString& titre)
-{
-    auto* page = new QWidget;
-    page->setObjectName("page");
-    auto* t = new QLabel(titre);
-    t->setObjectName("titrePage");
-    auto* s = new QLabel("Cet écran sera développé dans un prochain sprint.");
-    s->setObjectName("sousTitre");
-    auto* l = new QVBoxLayout(page);
-    l->setContentsMargins(24, 20, 24, 20);
-    l->addWidget(t);
-    l->addWidget(s);
-    l->addStretch();
-    return page;
+    connect(m_detail, &EcranDetailProjet::projetSupprime, this, [this] { afficher(Ecran::Projets); });
+    connect(m_mesTaches, &EcranMesTaches::projetChoisi, this, &FenetrePrincipale::ouvrirProjet);
+    connect(m_modeles, &EcranModeles::projetChoisi, this, &FenetrePrincipale::ouvrirProjet);
+    connect(motDePasse, &QPushButton::clicked, this, [this] { DialogMotDePasse(this).exec(); });
 }
 
 void FenetrePrincipale::construireMenu()
@@ -120,6 +123,7 @@ void FenetrePrincipale::construireMenu()
 void FenetrePrincipale::apresConnexion()
 {
     construireMenu();
+    m_feuille->allerA(QDate::currentDate());   // nouvelle session : semaine en cours
     m_racine->setCurrentWidget(m_espace);
     afficher(Routeur::ecranAccueil(Session::instance().utilisateur().role));
 }
@@ -131,6 +135,11 @@ void FenetrePrincipale::afficher(Ecran ecran)
 
     if (ecran == Ecran::Projets) m_projets->recharger();
     if (ecran == Ecran::Utilisateurs) m_utilisateurs->recharger();
+    if (ecran == Ecran::MesTaches)    m_mesTaches->recharger();
+    if (ecran == Ecran::FeuilleTemps) m_feuille->recharger();
+    if (ecran == Ecran::Approbations) m_approbations->recharger();
+    if (ecran == Ecran::TableauBord)  m_tableauBord->recharger();
+    if (ecran == Ecran::Modeles)      m_modeles->recharger();
 
     m_pages->setCurrentWidget(m_ecrans.value(ecran));
     setWindowTitle(Routeur::titreFenetre(ecran));

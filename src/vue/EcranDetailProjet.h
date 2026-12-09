@@ -6,7 +6,9 @@
 #include "modele/Tache.h"
 
 class KanbanTableau;
+class QComboBox;
 class QLabel;
+class QProgressBar;
 class QPushButton;
 class QStackedWidget;
 class QTreeWidget;
@@ -20,6 +22,7 @@ public:
 
 signals:
     void retour();
+    void projetSupprime();
 
 private:
     void recharger();
@@ -28,6 +31,13 @@ private:
     void assignerTache(int idTache);
     void deplacerTache(int idTache, StatutTache vers);
     void menuListe(const QPoint& position);
+    // Sprint 5.
+    void modifierTache(int idTache);
+    void retirerAssignation(int idTache);
+    void supprimerTache(int idTache);
+    void changerStatutProjet();
+    void supprimerProjet();
+    void enregistrerGabarit();
     Tache tache(int idTache) const;
 
     Projet m_projet;
@@ -35,7 +45,9 @@ private:
     bool m_gestion = false;
 
     QLabel *m_titre, *m_gestionnaire, *m_statut, *m_debut, *m_fin, *m_budget, *m_estime;
-    QPushButton *m_ajouter, *m_boutonListe, *m_boutonKanban;
+    QPushButton *m_ajouter, *m_boutonListe, *m_boutonKanban, *m_gabarit, *m_supprimer;
+    QComboBox* m_choixStatut;
+    QProgressBar* m_avancement;
     QStackedWidget* m_vues;
     QTreeWidget* m_liste;
     KanbanTableau* m_kanban;

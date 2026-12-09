@@ -124,3 +124,41 @@ bool UtilisateurDao::refuser(int id)
     if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
     return q.numRowsAffected() == 1;
 }
+
+bool UtilisateurDao::modifier(int id, const QString& nom, const QString& prenom,
+                              const QString& courriel, Role role)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("UPDATE utilisateur SET nom = :nom, prenom = :prenom, courriel = :courriel, "
+              "id_role = (SELECT id_role FROM role WHERE nom_role = :role) "
+              "WHERE id_utilisateur = :id AND id_role IS NOT NULL");
+    q.bindValue(":nom", nom);
+    q.bindValue(":prenom", prenom);
+    q.bindValue(":courriel", courriel);
+    q.bindValue(":role", roleVersBd(role));
+    q.bindValue(":id", id);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return true;
+}
+
+bool UtilisateurDao::desactiver(int id)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("UPDATE utilisateur SET actif = 0 WHERE id_utilisateur = :id AND id_role IS NOT NULL");
+    q.bindValue(":id", id);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return q.numRowsAffected() == 1;
+}
+
+bool UtilisateurDao::changerMotDePasse(int id, const QString& motDePasse)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("UPDATE utilisateur SET mot_de_passe_hash = :mdp WHERE id_utilisateur = :id");
+    q.bindValue(":mdp", motDePasse);
+    q.bindValue(":id", id);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return true;
+}

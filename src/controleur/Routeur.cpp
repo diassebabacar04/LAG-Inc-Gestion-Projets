@@ -7,7 +7,7 @@ Ecran Routeur::ecranAccueil(Role role)
     switch (role) {
     case Role::Administrateur: return Ecran::Utilisateurs;
     case Role::Gestionnaire:   return Ecran::Projets;
-    case Role::Employe:        return Ecran::Projets;   // sprint 4 : ses projets et leur Kanban
+    case Role::Employe:        return Ecran::MesTaches;   // sprint 5 : ses tâches et ses totaux (US-29)
     }
     return Ecran::Connexion;
 }

@@ -1,18 +1,42 @@
 #pragma once
+
+#include <QDate>
 #include <QWidget>
+#include "controleur/TempsControleur.h"
 
-namespace Ui { class EcranFeuilleTemps; }
+class GrilleSemaine;
+class QComboBox;
+class QDateEdit;
+class QDoubleSpinBox;
+class QLabel;
+class QLineEdit;
+class QPushButton;
 
-// VUE : Feuille de temps de l'employé (US-20, US-22)
-// Sprint 3 : données fictives seulement (elles sont écrites dans EcranFeuilleTemps.ui).
-class EcranFeuilleTemps : public QWidget
-{
+// Feuille de temps de l'employé (mockup figure 5) : grille de la semaine, nouvelle saisie,
+// soumission pour approbation (US-20 à US-23, US-25 crit 3).
+class EcranFeuilleTemps : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranFeuilleTemps(QWidget *parent = nullptr);
-    ~EcranFeuilleTemps();
+    explicit EcranFeuilleTemps(QWidget* parent = nullptr);
+    void recharger();
+    void allerA(const QDate& jour);
 
 private:
-    Ui::EcranFeuilleTemps *ui;
+    void enregistrer();
+    void effacer();
+    void soumettre();
+    void celluleChoisie(int ligne, int colonne);
+
+    QDate m_lundi;
+    FeuilleTemps m_feuille;
+    QList<LigneFeuille> m_lignes;
+
+    QLabel *m_employe, *m_semaine, *m_rejet, *m_statut;
+    QPushButton *m_precedente, *m_suivante, *m_enregistrer, *m_effacer, *m_soumettre;
+    GrilleSemaine* m_grille;
+    QComboBox* m_tache;
+    QDateEdit* m_date;
+    QDoubleSpinBox* m_heures;
+    QLineEdit* m_note;
+    QLabel* m_message;
 };

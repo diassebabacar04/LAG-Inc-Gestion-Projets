@@ -1,11 +1,16 @@
 -- =====================================================================
--- LAG Inc. — Schéma de la base (sprint 4)          Responsable : Almamy
+-- LAG Inc. — Schéma de la base (sprint 5)          Responsable : Almamy
 -- MySQL 8 / MariaDB. Rejouable : supprime et recrée la base.
 -- Sprint 4 :
 --   * utilisateur.id_role peut être NULL : une demande d'inscription
 --     = id_role NULL et actif = 0, en attente de l'administrateur.
 --   * tache.statut : 5 colonnes du Kanban (AFaire, Prete, EnCours,
 --     EnRevue, Terminee). Une nouvelle tâche commence en AFaire.
+-- Sprint 5 :
+--   * saisie_heures pointe directement sur la tâche (id_tache) : un employé
+--     retiré d'une tâche garde ses heures passées (US-16).
+--   * une seule feuille de temps par employé et par semaine.
+--   * supprimer un gabarit ne touche pas les projets créés avec (US-19).
 -- =====================================================================
 
 DROP DATABASE IF EXISTS lag_gestion;
@@ -30,7 +35,7 @@ CREATE TABLE utilisateur (
 
 CREATE TABLE modele_projet (
     id_modele    INT AUTO_INCREMENT PRIMARY KEY,
-    nom          VARCHAR(150) NOT NULL,
+    nom          VARCHAR(150) NOT NULL UNIQUE,
     description  TEXT
 ) ENGINE=InnoDB;
 
@@ -60,7 +65,7 @@ CREATE TABLE projet (
     CONSTRAINT ck_projet_dates  CHECK (date_fin > date_debut),
     CONSTRAINT ck_projet_statut CHECK (statut IN ('Actif', 'EnAttente', 'Complete')),
     CONSTRAINT fk_projet_gestionnaire FOREIGN KEY (id_gestionnaire) REFERENCES utilisateur (id_utilisateur),
-    CONSTRAINT fk_projet_modele FOREIGN KEY (id_modele) REFERENCES modele_projet (id_modele)
+    CONSTRAINT fk_projet_modele FOREIGN KEY (id_modele) REFERENCES modele_projet (id_modele) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE tache (
@@ -98,18 +103,20 @@ CREATE TABLE feuille_temps (
     date_decision               DATETIME NULL,
     CONSTRAINT ck_feuille_statut CHECK (statut IN ('Brouillon', 'Soumise', 'Approuvee', 'Rejetee')),
     CONSTRAINT ck_feuille_dates CHECK (fin_semaine >= debut_semaine),
+    CONSTRAINT uq_feuille_semaine UNIQUE (id_utilisateur, debut_semaine),
     CONSTRAINT fk_feuille_utilisateur FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id_utilisateur),
     CONSTRAINT fk_feuille_gestionnaire FOREIGN KEY (id_gestionnaire_validation) REFERENCES utilisateur (id_utilisateur)
 ) ENGINE=InnoDB;
 
 CREATE TABLE saisie_heures (
-    id_saisie       INT AUTO_INCREMENT PRIMARY KEY,
-    id_affectation  INT NOT NULL,
-    id_feuille      INT NOT NULL,
-    date_travail    DATE NOT NULL,
-    nb_heures       DECIMAL(5,2) NOT NULL,
-    description     TEXT,
-    CONSTRAINT ck_saisie_heures CHECK (nb_heures >= 0),
-    CONSTRAINT fk_saisie_affectation FOREIGN KEY (id_affectation) REFERENCES affectation (id_affectation),
-    CONSTRAINT fk_saisie_feuille FOREIGN KEY (id_feuille) REFERENCES feuille_temps (id_feuille) ON DELETE CASCADE
+    id_saisie     INT AUTO_INCREMENT PRIMARY KEY,
+    id_feuille    INT NOT NULL,
+    id_tache      INT NOT NULL,
+    date_travail  DATE NOT NULL,
+    nb_heures     DECIMAL(5,2) NOT NULL,
+    commentaire   VARCHAR(200),
+    CONSTRAINT ck_saisie_heures CHECK (nb_heures > 0 AND nb_heures <= 24),
+    CONSTRAINT uq_saisie UNIQUE (id_feuille, id_tache, date_travail),
+    CONSTRAINT fk_saisie_feuille FOREIGN KEY (id_feuille) REFERENCES feuille_temps (id_feuille) ON DELETE CASCADE,
+    CONSTRAINT fk_saisie_tache FOREIGN KEY (id_tache) REFERENCES tache (id_tache) ON DELETE CASCADE
 ) ENGINE=InnoDB;

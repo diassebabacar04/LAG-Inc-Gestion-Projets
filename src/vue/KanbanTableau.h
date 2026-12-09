@@ -23,6 +23,9 @@ signals:
     void carteDeposee(int idTache, StatutTache vers);
     void ajouterSousTache(int idTache);
     void assigner(int idTache);
+    void modifier(int idTache);              // sprint 5
+    void retirerAssignation(int idTache);    // sprint 5
+    void supprimer(int idTache);             // sprint 5
 
 private:
     QMap<StatutTache, ColonneKanban*> m_colonnes;

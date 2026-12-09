@@ -1,18 +1,28 @@
 #pragma once
+
+#include <QList>
 #include <QWidget>
+#include "controleur/SuiviControleur.h"
 
-namespace Ui { class EcranTableauBord; }
+class GraphiqueBarres;
+class QComboBox;
+class QLabel;
+class QTableWidget;
 
-// VUE : Tableau de bord estimé vs réel (US-26)
-// Sprint 3 : données fictives seulement (elles sont écrites dans EcranTableauBord.ui).
-class EcranTableauBord : public QWidget
-{
+// Tableau de bord estimé vs réel (mockup figure 7, US-26) et export CSV (US-28).
+class EcranTableauBord : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranTableauBord(QWidget *parent = nullptr);
-    ~EcranTableauBord();
+    explicit EcranTableauBord(QWidget* parent = nullptr);
+    void recharger();
 
 private:
-    Ui::EcranTableauBord *ui;
+    void afficher();
+    void exporter();
+
+    QList<LigneSuivi> m_lignes;
+    QComboBox* m_projet;
+    QLabel *m_estimees, *m_reelles, *m_depassements;
+    GraphiqueBarres* m_graphique;
+    QTableWidget* m_table;
 };
