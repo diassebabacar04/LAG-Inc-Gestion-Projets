@@ -59,7 +59,38 @@ int main(int argc, char* argv[])
     f.deconnecter();
 
     connecter(f, "asylla@lag.com");
+    capturer(&f, "8_mes_taches_employe");          // accueil de l'employé (sprint 5)
     f.ouvrirProjet(1);
     capturer(&f, "7_kanban_employe");
+    f.afficher(Ecran::FeuilleTemps);
+    capturer(&f, "9_feuille_temps");
+    for (QPushButton* b : f.findChildren<QPushButton*>()) if (b->toolTip() == "Semaine précédente") { b->click(); break; }
+    capturer(&f, "10_feuille_soumise");
+    f.deconnecter();
+
+    connecter(f, "fdiop@lag.com");
+    f.afficher(Ecran::FeuilleTemps);
+    for (int i = 0; i < 2; ++i)
+        for (QPushButton* b : f.findChildren<QPushButton*>()) if (b->toolTip() == "Semaine précédente") { b->click(); break; }
+    capturer(&f, "11_feuille_rejetee");
+    f.deconnecter();
+
+    connecter(f, "bdiasse@lag.com");
+    f.afficher(Ecran::Approbations);
+    capturer(&f, "12_approbations");
+    f.afficher(Ecran::TableauBord);
+    capturer(&f, "13_tableau_de_bord");
+    f.afficher(Ecran::Modeles);
+    capturer(&f, "14_modeles");
+    f.ouvrirProjet(1);
+    for (QPushButton* b : f.findChildren<QPushButton*>()) if (b->text() == "Liste") b->click();
+    capturer(&f, "15_detail_sprint5");
+    f.deconnecter();
+
+    connecter(f, "admin@lag.com");
+    capturer(&f, "16_utilisateurs_sprint5");
+    DialogMotDePasse mdp;
+    mdp.show();
+    capturer(&mdp, "17_mot_de_passe");
     return 0;
 }

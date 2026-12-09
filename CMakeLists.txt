@@ -29,6 +29,12 @@ set(BACKEND_SOURCES
     src/modele/StatutTache.cpp
     src/dao/TacheDao.cpp
     src/controleur/TacheControleur.cpp
+    src/dao/GabaritDao.cpp
+    src/controleur/GabaritControleur.cpp
+    src/dao/TempsDao.cpp
+    src/controleur/TempsControleur.cpp
+    src/controleur/ApprobationControleur.cpp
+    src/controleur/SuiviControleur.cpp
 )
 
 add_library(lag_backend STATIC ${BACKEND_SOURCES})
@@ -46,6 +52,13 @@ set(VUE_SOURCES
     src/vue/EcranProjets.cpp
     src/vue/EcranDetailProjet.cpp
     src/vue/FenetrePrincipale.cpp
+    src/vue/GraphiqueBarres.cpp
+    src/vue/GrilleSemaine.cpp
+    src/vue/EcranMesTaches.cpp
+    src/vue/EcranFeuilleTemps.cpp
+    src/vue/EcranApprobations.cpp
+    src/vue/EcranTableauBord.cpp
+    src/vue/EcranModeles.cpp
 )
 
 add_library(lag_vue STATIC ${VUE_SOURCES})
@@ -77,6 +90,7 @@ lag_test(test_inscription)
 lag_test(test_projets)
 lag_test(test_taches)
 lag_test(test_scenario_demo)
+lag_test(test_sprint5)
 
 # Test de l'interface Kanban (sans écran)
 add_executable(test_kanban_vue tests/test_kanban_vue.cpp)

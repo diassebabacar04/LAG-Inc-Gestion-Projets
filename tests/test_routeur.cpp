@@ -9,7 +9,7 @@ private slots:
     {
         QCOMPARE(Routeur::ecranAccueil(Role::Administrateur), Ecran::Utilisateurs);
         QCOMPARE(Routeur::ecranAccueil(Role::Gestionnaire),   Ecran::Projets);
-        QCOMPARE(Routeur::ecranAccueil(Role::Employe),        Ecran::Projets);   // sprint 4
+        QCOMPARE(Routeur::ecranAccueil(Role::Employe),        Ecran::MesTaches);   // sprint 5 (US-29)
     }
 
     void employeLimiteASesEcrans()
