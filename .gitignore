@@ -1,3 +1,6 @@
 build/
 config.ini
 *.user
+.superpowers/
+captures/
+livraison/
