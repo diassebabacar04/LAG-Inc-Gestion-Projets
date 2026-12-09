@@ -1,24 +1,21 @@
 #pragma once
+
 #include <QWidget>
-#include "../controleur/Routeur.h"   // pour l'enum Ecran (contrat d'Aziz)
 
-namespace Ui { class EcranProjets; }
+class QPushButton;
+class QTableWidget;
 
-// VUE : liste des projets (US-08, US-10)
-// Sprint 3 : données fictives seulement (elles sont écrites dans EcranProjets.ui).
-class EcranProjets : public QWidget
-{
+// Liste des projets (mockup figure 2) + « + Nouveau projet » pour le gestionnaire.
+class EcranProjets : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranProjets(QWidget *parent = nullptr);
-    ~EcranProjets();
+    explicit EcranProjets(QWidget* parent = nullptr);
+    void recharger();
 
 signals:
-    // Demande à FenetrePrincipale d'afficher un autre écran.
-    // FenetrePrincipale vérifie les droits avec le Routeur avant d'afficher.
-    void navigationDemandee(Ecran ecran);
+    void projetChoisi(int idProjet);
 
 private:
-    Ui::EcranProjets *ui;
+    QTableWidget* m_table;
+    QPushButton* m_nouveau;
 };

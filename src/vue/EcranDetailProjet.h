@@ -1,24 +1,42 @@
 #pragma once
+
+#include <QList>
 #include <QWidget>
-#include "../controleur/Routeur.h"   // pour l'enum Ecran (contrat d'Aziz)
+#include "modele/Projet.h"
+#include "modele/Tache.h"
 
-namespace Ui { class EcranDetailProjet; }
+class KanbanTableau;
+class QLabel;
+class QPushButton;
+class QStackedWidget;
+class QTreeWidget;
 
-// VUE : détail d'un projet avec ses tâches et sous-tâches (US-12, US-13)
-// Sprint 3 : données fictives seulement (elles sont écrites dans EcranDetailProjet.ui).
-class EcranDetailProjet : public QWidget
-{
+// Détail d'un projet (mockups figures 3 et 4) : en-tête, vue Liste en arbre et vue Kanban.
+class EcranDetailProjet : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranDetailProjet(QWidget *parent = nullptr);
-    ~EcranDetailProjet();
+    explicit EcranDetailProjet(QWidget* parent = nullptr);
+    bool charger(int idProjet);   // false si le projet n'est pas visible
 
 signals:
-    // Demande à FenetrePrincipale d'afficher un autre écran.
-    // FenetrePrincipale vérifie les droits avec le Routeur avant d'afficher.
-    void navigationDemandee(Ecran ecran);
+    void retour();
 
 private:
-    Ui::EcranDetailProjet *ui;
+    void recharger();
+    void remplirListe(const QMap<int, QString>& numeros);
+    void ajouterTache(int idParent);
+    void assignerTache(int idTache);
+    void deplacerTache(int idTache, StatutTache vers);
+    void menuListe(const QPoint& position);
+    Tache tache(int idTache) const;
+
+    Projet m_projet;
+    QList<Tache> m_taches;
+    bool m_gestion = false;
+
+    QLabel *m_titre, *m_gestionnaire, *m_statut, *m_debut, *m_fin, *m_budget, *m_estime;
+    QPushButton *m_ajouter, *m_boutonListe, *m_boutonKanban;
+    QStackedWidget* m_vues;
+    QTreeWidget* m_liste;
+    KanbanTableau* m_kanban;
 };
