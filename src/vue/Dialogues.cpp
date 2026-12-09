@@ -12,7 +12,9 @@
 #include <QTextEdit>
 #include <QVBoxLayout>
 #include "controleur/AuthControleur.h"
+#include "controleur/GabaritControleur.h"
 #include "controleur/ProjetControleur.h"
+#include "controleur/UtilisateurControleur.h"
 
 namespace {
 
@@ -103,7 +105,8 @@ void DialogInscription::envoyer()
 
 // ---------------- Projet ----------------
 
-DialogProjet::DialogProjet(QWidget* parent) : QDialog(parent)
+DialogProjet::DialogProjet(QWidget* parent, int idGabarit, const QString& nomGabarit)
+    : QDialog(parent), m_idGabarit(idGabarit)
 {
     setWindowTitle("LAG Inc. — Nouveau projet");
     setMinimumWidth(440);
@@ -135,6 +138,11 @@ DialogProjet::DialogProjet(QWidget* parent) : QDialog(parent)
 
     auto* l = new QVBoxLayout(this);
     l->addWidget(titreDialogue("Nouveau projet"));
+    if (idGabarit) {
+        auto* g = new QLabel("À partir du gabarit « " + nomGabarit + " » (ses tâches seront copiées)");
+        g->setObjectName("sousTitre");
+        l->addWidget(g);
+    }
     l->addLayout(form);
     l->addWidget(m_message);
     l->addWidget(b);
@@ -150,7 +158,8 @@ void DialogProjet::creer()
     p.dateDebut = m_debut->date();
     p.dateFin = m_fin->date();
 
-    const ResultatProjet r = ProjetControleur().creer(p);
+    const ResultatProjet r = m_idGabarit ? GabaritControleur().creerProjet(m_idGabarit, p)
+                                         : ProjetControleur().creer(p);
     if (r != ResultatProjet::Succes) {
         m_message->setText(ProjetControleur::message(r));
         return;
@@ -180,9 +189,11 @@ DialogTache::DialogTache(const QString& titreParent, QWidget* parent) : QDialog(
 
     QDialogButtonBox* b = boutons(this, sousTache ? "Ajouter la sous-tâche" : "Ajouter la tâche");
     connect(b, &QDialogButtonBox::accepted, this, &QDialog::accept);
+    m_boutons = b;
+    m_titreDialogue = titreDialogue(sousTache ? "Nouvelle sous-tâche" : "Nouvelle tâche");
 
     auto* l = new QVBoxLayout(this);
-    l->addWidget(titreDialogue(sousTache ? "Nouvelle sous-tâche" : "Nouvelle tâche"));
+    l->addWidget(m_titreDialogue);
     if (sousTache) {
         auto* p = new QLabel("Sous-tâche de « " + titreParent + " »");
         p->setObjectName("sousTitre");
@@ -197,6 +208,16 @@ QString DialogTache::titre() const { return m_titre->text(); }
 QString DialogTache::description() const { return m_description->toPlainText(); }
 double DialogTache::heures() const { return m_heures->value(); }
 void DialogTache::afficherErreur(const QString& texte) { m_message->setText(texte); }
+
+void DialogTache::preRemplir(const Tache& tache)
+{
+    setWindowTitle("LAG Inc. — Modifier la tâche");
+    m_titreDialogue->setText("Modifier la tâche");
+    m_boutons->button(QDialogButtonBox::Ok)->setText("Enregistrer");
+    m_titre->setText(tache.titre);
+    m_description->setPlainText(tache.description);
+    m_heures->setValue(tache.heuresEstimees);
+}
 
 // ---------------- Assignation ----------------
 
@@ -230,4 +251,96 @@ DialogAssigner::DialogAssigner(const QString& titreTache, const QList<Utilisateu
 int DialogAssigner::idChoisi() const
 {
     return m_employes->currentData().toInt();
+}
+
+// ---------------- Mot de passe (sprint 5) ----------------
+
+DialogMotDePasse::DialogMotDePasse(QWidget* parent) : QDialog(parent)
+{
+    setWindowTitle("LAG Inc. — Changer mon mot de passe");
+    setMinimumWidth(400);
+
+    m_ancien = new QLineEdit;
+    m_nouveau = new QLineEdit;
+    m_confirmation = new QLineEdit;
+    for (QLineEdit* e : { m_ancien, m_nouveau, m_confirmation }) e->setEchoMode(QLineEdit::Password);
+    m_message = zoneMessage();
+
+    auto* regle = new QLabel("Au moins 8 caractères, dont une majuscule, une minuscule et un symbole.");
+    regle->setObjectName("sousTitre");
+    regle->setWordWrap(true);
+
+    auto* form = new QFormLayout;
+    form->addRow("Mot de passe actuel", m_ancien);
+    form->addRow("Nouveau mot de passe", m_nouveau);
+    form->addRow("Confirmer", m_confirmation);
+
+    QDialogButtonBox* b = boutons(this, "Changer");
+    connect(b, &QDialogButtonBox::accepted, this, &DialogMotDePasse::changer);
+
+    auto* l = new QVBoxLayout(this);
+    l->addWidget(titreDialogue("Changer mon mot de passe"));
+    l->addWidget(regle);
+    l->addLayout(form);
+    l->addWidget(m_message);
+    l->addWidget(b);
+}
+
+void DialogMotDePasse::changer()
+{
+    const ResultatMotDePasse r = AuthControleur().changerMotDePasse(m_ancien->text(), m_nouveau->text(),
+                                                                   m_confirmation->text());
+    if (r != ResultatMotDePasse::Succes) {
+        m_message->setText(AuthControleur::message(r));
+        return;
+    }
+    QMessageBox::information(this, "Mot de passe", "Votre mot de passe a été changé.");   // US-03 crit 3
+    accept();
+}
+
+// ---------------- Modifier un compte (sprint 5) ----------------
+
+DialogCompte::DialogCompte(const Utilisateur& compte, QWidget* parent) : QDialog(parent), m_id(compte.id)
+{
+    setWindowTitle("LAG Inc. — Modifier le compte");
+    setMinimumWidth(400);
+
+    m_nom = new QLineEdit(compte.nom);
+    m_prenom = new QLineEdit(compte.prenom);
+    m_courriel = new QLineEdit(compte.courriel);
+    m_role = new QComboBox;
+    m_role->addItem("Employé", static_cast<int>(Role::Employe));
+    m_role->addItem("Gestionnaire", static_cast<int>(Role::Gestionnaire));
+    m_role->setCurrentIndex(compte.role == Role::Gestionnaire ? 1 : 0);
+    m_message = zoneMessage();
+
+    auto* note = new QLabel("Un changement de rôle s'applique à la prochaine connexion.");
+    note->setObjectName("sousTitre");
+
+    auto* form = new QFormLayout;
+    form->addRow("Nom", m_nom);
+    form->addRow("Prénom", m_prenom);
+    form->addRow("Courriel", m_courriel);
+    form->addRow("Rôle", m_role);
+
+    QDialogButtonBox* b = boutons(this, "Enregistrer");
+    connect(b, &QDialogButtonBox::accepted, this, &DialogCompte::enregistrer);
+
+    auto* l = new QVBoxLayout(this);
+    l->addWidget(titreDialogue("Modifier le compte"));
+    l->addLayout(form);
+    l->addWidget(note);
+    l->addWidget(m_message);
+    l->addWidget(b);
+}
+
+void DialogCompte::enregistrer()
+{
+    const ResultatCompte r = UtilisateurControleur().modifier(m_id, m_nom->text(), m_prenom->text(), m_courriel->text(),
+                                                              static_cast<Role>(m_role->currentData().toInt()));
+    if (r != ResultatCompte::Succes) {
+        m_message->setText(UtilisateurControleur::message(r));
+        return;
+    }
+    accept();
 }

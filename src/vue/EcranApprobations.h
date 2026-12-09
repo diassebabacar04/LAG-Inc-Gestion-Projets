@@ -1,18 +1,22 @@
 #pragma once
+
 #include <QWidget>
 
-namespace Ui { class EcranApprobations; }
+class QLabel;
+class QTableWidget;
 
-// VUE : Approbation des feuilles de temps par le gestionnaire (US-24, US-25)
-// Sprint 3 : données fictives seulement (elles sont écrites dans EcranApprobations.ui).
-class EcranApprobations : public QWidget
-{
+// Approbation des feuilles de temps (mockup figure 6, US-24 et US-25).
+class EcranApprobations : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranApprobations(QWidget *parent = nullptr);
-    ~EcranApprobations();
+    explicit EcranApprobations(QWidget* parent = nullptr);
+    void recharger();
 
 private:
-    Ui::EcranApprobations *ui;
+    void voir(int idFeuille);
+    void approuver(int idFeuille);
+    void refuser(int idFeuille);
+
+    QLabel* m_aucune;
+    QTableWidget* m_table;
 };

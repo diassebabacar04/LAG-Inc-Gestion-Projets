@@ -4,6 +4,7 @@
 #include <QDialog>
 #include <QList>
 #include "modele/Projet.h"
+#include "modele/Tache.h"
 #include "modele/Utilisateur.h"
 
 class QComboBox;
@@ -25,13 +26,15 @@ private:
 };
 
 // « + Nouveau projet » (gestionnaire). Crée le projet par le contrôleur.
+// Avec un gabarit (sprint 5, US-18) : le projet reçoit aussi les tâches du gabarit.
 class DialogProjet : public QDialog {
     Q_OBJECT
 public:
-    explicit DialogProjet(QWidget* parent = nullptr);
+    explicit DialogProjet(QWidget* parent = nullptr, int idGabarit = 0, const QString& nomGabarit = "");
     int idProjetCree() const { return m_idCree; }
 private:
     void creer();
+    int m_idGabarit = 0;
     QLineEdit *m_code, *m_nom;
     QTextEdit* m_description;
     QDoubleSpinBox* m_heures;
@@ -50,7 +53,11 @@ public:
     QString description() const;
     double heures() const;
     void afficherErreur(const QString& texte);
+    // Sprint 5 (US-14) : même fenêtre pour renommer et réestimer une tâche.
+    void preRemplir(const Tache& tache);
 private:
+    class QDialogButtonBox* m_boutons;
+    QLabel* m_titreDialogue;
     QLineEdit* m_titre;
     QTextEdit* m_description;
     QDoubleSpinBox* m_heures;
@@ -66,4 +73,28 @@ public:
     int idChoisi() const;
 private:
     QComboBox* m_employes;
+};
+
+// Sprint 5 (US-03) : changer son propre mot de passe.
+class DialogMotDePasse : public QDialog {
+    Q_OBJECT
+public:
+    explicit DialogMotDePasse(QWidget* parent = nullptr);
+private:
+    void changer();
+    QLineEdit *m_ancien, *m_nouveau, *m_confirmation;
+    QLabel* m_message;
+};
+
+// Sprint 5 (US-05) : l'administrateur modifie un compte (infos et rôle).
+class DialogCompte : public QDialog {
+    Q_OBJECT
+public:
+    explicit DialogCompte(const Utilisateur& compte, QWidget* parent = nullptr);
+private:
+    void enregistrer();
+    int m_id;
+    QLineEdit *m_nom, *m_prenom, *m_courriel;
+    QComboBox* m_role;
+    QLabel* m_message;
 };

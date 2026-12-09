@@ -1,24 +1,24 @@
 #pragma once
+
 #include <QWidget>
-#include "../controleur/Routeur.h"   // pour l'enum Ecran (contrat d'Aziz)
 
-namespace Ui { class EcranMesTaches; }
+class GraphiqueBarres;
+class QLabel;
+class QTableWidget;
 
-// VUE : tâches assignées à l'employé connecté (US-17)
-// Sprint 3 : données fictives seulement (elles sont écrites dans EcranMesTaches.ui).
-class EcranMesTaches : public QWidget
-{
+// Écran d'accueil de l'employé (onglet « Mes tâches » de la figure 5) :
+// totaux de la semaine et du mois + graphique par projet (US-29), puis ses tâches (US-17).
+class EcranMesTaches : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranMesTaches(QWidget *parent = nullptr);
-    ~EcranMesTaches();
+    explicit EcranMesTaches(QWidget* parent = nullptr);
+    void recharger();
 
 signals:
-    // Demande à FenetrePrincipale d'afficher un autre écran.
-    // FenetrePrincipale vérifie les droits avec le Routeur avant d'afficher.
-    void navigationDemandee(Ecran ecran);
+    void projetChoisi(int idProjet);
 
 private:
-    Ui::EcranMesTaches *ui;
+    QLabel *m_semaine, *m_mois, *m_titreTerminees;
+    GraphiqueBarres* m_graphique;
+    QTableWidget *m_enCours, *m_terminees;
 };

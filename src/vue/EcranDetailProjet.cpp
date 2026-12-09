@@ -1,6 +1,9 @@
 #include "EcranDetailProjet.h"
 
 #include <QButtonGroup>
+#include <QComboBox>
+#include <QInputDialog>
+#include <QProgressBar>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -14,9 +17,9 @@
 #include "Dialogues.h"
 #include "KanbanTableau.h"
 #include "StyleGitHub.h"
+#include "controleur/GabaritControleur.h"
 #include "controleur/ProjetControleur.h"
 #include "controleur/TacheControleur.h"
-#include "dao/UtilisateurDao.h"
 
 namespace {
 
@@ -56,9 +59,25 @@ EcranDetailProjet::EcranDetailProjet(QWidget* parent) : QWidget(parent)
     auto* g = new QGridLayout(entete);
     g->setContentsMargins(14, 10, 14, 10);
     g->setHorizontalSpacing(40);
-    g->addWidget(m_gestionnaire, 0, 0); g->addWidget(m_statut, 0, 1);
+    g->addWidget(m_gestionnaire, 0, 0);
     g->addWidget(m_debut, 1, 0);        g->addWidget(m_fin, 1, 1);
     g->addWidget(m_budget, 2, 0);       g->addWidget(m_estime, 2, 1);
+
+    // Sprint 5 : statut modifiable (US-09) et avancement (US-27 crit 2).
+    m_choixStatut = new QComboBox;
+    m_choixStatut->addItem("Actif", "Actif");
+    m_choixStatut->addItem("En attente", "EnAttente");
+    m_choixStatut->addItem("Complété", "Complete");
+    m_avancement = new QProgressBar;
+    m_avancement->setRange(0, 100);
+    m_avancement->setFormat("%p % des tâches terminées");
+    m_avancement->setFixedWidth(260);
+    auto* statutLigne = new QHBoxLayout;
+    statutLigne->addWidget(m_statut);
+    statutLigne->addWidget(m_choixStatut);
+    statutLigne->addStretch();
+    g->addLayout(statutLigne, 0, 1);
+    g->addWidget(m_avancement, 0, 2, 3, 1, Qt::AlignVCenter);
 
     // Barre d'actions : + Ajouter une tâche, puis Liste / Kanban.
     m_ajouter = new QPushButton("+ Ajouter une tâche");
@@ -74,8 +93,14 @@ EcranDetailProjet::EcranDetailProjet(QWidget* parent) : QWidget(parent)
     groupe->addButton(m_boutonKanban);
     m_boutonKanban->setChecked(true);
 
+    m_gabarit = new QPushButton("Enregistrer comme gabarit");
+    m_supprimer = new QPushButton("Supprimer le projet");
+    m_supprimer->setObjectName("danger");
+
     auto* barre = new QHBoxLayout;
     barre->addWidget(m_ajouter);
+    barre->addWidget(m_gabarit);
+    barre->addWidget(m_supprimer);
     barre->addStretch();
     barre->addWidget(m_boutonListe);
     barre->addWidget(m_boutonKanban);
@@ -112,6 +137,12 @@ EcranDetailProjet::EcranDetailProjet(QWidget* parent) : QWidget(parent)
     connect(m_kanban, &KanbanTableau::ajouterSousTache, this, &EcranDetailProjet::ajouterTache);
     connect(m_kanban, &KanbanTableau::assigner, this, &EcranDetailProjet::assignerTache);
     connect(m_kanban, &KanbanTableau::carteDeposee, this, &EcranDetailProjet::deplacerTache);
+    connect(m_kanban, &KanbanTableau::modifier, this, &EcranDetailProjet::modifierTache);
+    connect(m_kanban, &KanbanTableau::retirerAssignation, this, &EcranDetailProjet::retirerAssignation);
+    connect(m_kanban, &KanbanTableau::supprimer, this, &EcranDetailProjet::supprimerTache);
+    connect(m_choixStatut, &QComboBox::activated, this, &EcranDetailProjet::changerStatutProjet);
+    connect(m_supprimer, &QPushButton::clicked, this, &EcranDetailProjet::supprimerProjet);
+    connect(m_gabarit, &QPushButton::clicked, this, &EcranDetailProjet::enregistrerGabarit);
     connect(m_liste, &QTreeWidget::customContextMenuRequested, this, &EcranDetailProjet::menuListe);
 }
 
@@ -133,12 +164,19 @@ void EcranDetailProjet::recharger()
     m_taches = TacheControleur().lister(m_projet.id);
     const QMap<int, QString> numeros = TacheControleur::numeros(m_taches);
 
+    const QMap<int, double> totaux = TacheControleur::totaux(m_taches);   // US-13 crit 3
     double estime = 0;
-    for (const Tache& t : m_taches) if (t.idParent == 0) estime += t.heuresEstimees;
+    for (const Tache& t : m_taches) if (t.idParent == 0) estime += totaux.value(t.id);
+    const bool modifiable = ProjetControleur::peutModifier(m_projet);
 
     m_titre->setText(m_projet.code + " — " + m_projet.nom);
     m_gestionnaire->setText(ligne("Gestionnaire", m_projet.nomGestionnaire));
-    m_statut->setText(ligne("Statut", m_projet.statutAffiche()));
+    m_statut->setText(modifiable ? ligne("Statut", "") : ligne("Statut", m_projet.statutAffiche()));
+    m_choixStatut->setVisible(modifiable);
+    m_choixStatut->setCurrentIndex(m_choixStatut->findData(m_projet.statut));
+    m_avancement->setValue(TacheControleur::pourcentageTerminees(m_taches));
+    m_gabarit->setVisible(m_gestion);
+    m_supprimer->setVisible(modifiable);
     m_debut->setText(ligne("Date de début", m_projet.dateDebut.toString("yyyy-MM-dd")));
     m_fin->setText(ligne("Échéance", m_projet.dateFin.toString("yyyy-MM-dd")));
     m_budget->setText(ligne("Budget d'heures", heures(m_projet.heuresPrevues)));
@@ -152,6 +190,7 @@ void EcranDetailProjet::recharger()
 void EcranDetailProjet::remplirListe(const QMap<int, QString>& numeros)
 {
     m_liste->clear();
+    const QMap<int, double> totaux = TacheControleur::totaux(m_taches);
     QMap<int, QTreeWidgetItem*> items;
     for (const Tache& t : m_taches) {   // triées par id : le parent existe toujours avant l'enfant
         QTreeWidgetItem* parent = items.value(t.idParent, nullptr);
@@ -161,7 +200,7 @@ void EcranDetailProjet::remplirListe(const QMap<int, QString>& numeros)
         item->setText(2, "●  " + Statut::texte(t.statut));
         item->setForeground(2, couleurStatut(t.statut));
         item->setText(3, t.idAssigne ? t.nomAssigne : "—");
-        item->setText(4, heures(t.heuresEstimees));
+        item->setText(4, heures(totaux.value(t.id)));   // parent = somme des sous-tâches (US-13)
         item->setData(0, Qt::UserRole, t.id);
         items.insert(t.id, item);
     }
@@ -196,7 +235,8 @@ void EcranDetailProjet::ajouterTache(int idParent)
 void EcranDetailProjet::assignerTache(int idTache)
 {
     const Tache t = tache(idTache);
-    DialogAssigner d(t.titre, UtilisateurDao().listerEmployesActifs(), t.idAssigne, this);
+    // Employés actifs, sans celui déjà assigné (US-16 crit 1 et 2).
+    DialogAssigner d(t.titre, TacheControleur().employesAssignables(idTache), 0, this);
     if (d.exec() != QDialog::Accepted) return;
     const ResultatTache r = TacheControleur().assigner(idTache, d.idChoisi());
     if (r != ResultatTache::Succes) QMessageBox::warning(this, "Assignation", TacheControleur::message(r));
@@ -222,6 +262,10 @@ void EcranDetailProjet::menuListe(const QPoint& position)
     if (m_gestion) {
         menu.addAction("Ajouter une sous-tâche", this, [this, idTache] { ajouterTache(idTache); });
         menu.addAction("Assigner un employé…", this, [this, idTache] { assignerTache(idTache); });
+        if (tache(idTache).idAssigne)
+            menu.addAction("Retirer l'assignation", this, [this, idTache] { retirerAssignation(idTache); });
+        menu.addAction("Modifier…", this, [this, idTache] { modifierTache(idTache); });
+        menu.addAction("Supprimer", this, [this, idTache] { supprimerTache(idTache); });
         menu.addSeparator();
     }
     QMenu* deplacer = menu.addMenu("Déplacer vers");
@@ -230,4 +274,74 @@ void EcranDetailProjet::menuListe(const QPoint& position)
         deplacer->addAction(Statut::texte(s), this, [this, idTache, s] { deplacerTache(idTache, s); });
     }
     menu.exec(m_liste->viewport()->mapToGlobal(position));
+}
+
+// ---------------- Sprint 5 ----------------
+
+void EcranDetailProjet::modifierTache(int idTache)
+{
+    const Tache t = tache(idTache);
+    DialogTache d(QString(), this);
+    d.preRemplir(t);
+    while (d.exec() == QDialog::Accepted) {
+        const ResultatTache r = TacheControleur().modifier(idTache, d.titre(), d.description(), d.heures());
+        if (r == ResultatTache::Succes) break;
+        d.afficherErreur(TacheControleur::message(r));
+    }
+    recharger();
+}
+
+void EcranDetailProjet::retirerAssignation(int idTache)
+{
+    const Tache t = tache(idTache);
+    if (QMessageBox::question(this, "Retirer l'assignation",
+            "Retirer " + t.nomAssigne + " de « " + t.titre + " » ?\nSes heures déjà saisies sont conservées.")
+        != QMessageBox::Yes) return;
+    const ResultatTache r = TacheControleur().retirerAssignation(idTache);
+    if (r != ResultatTache::Succes) QMessageBox::warning(this, "Assignation", TacheControleur::message(r));
+    recharger();
+}
+
+void EcranDetailProjet::supprimerTache(int idTache)
+{
+    const Tache t = tache(idTache);
+    if (QMessageBox::warning(this, "Supprimer la tâche",
+            "Supprimer définitivement « " + t.titre + " », ses sous-tâches et leurs heures ?",
+            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) return;
+    const ResultatTache r = TacheControleur().supprimer(idTache);
+    if (r != ResultatTache::Succes) QMessageBox::warning(this, "Suppression", TacheControleur::message(r));
+    recharger();
+}
+
+void EcranDetailProjet::changerStatutProjet()
+{
+    const ResultatProjet r = ProjetControleur().changerStatut(m_projet.id, m_choixStatut->currentData().toString());
+    if (r != ResultatProjet::Succes) QMessageBox::warning(this, "Statut", ProjetControleur::message(r));
+    recharger();
+}
+
+void EcranDetailProjet::supprimerProjet()
+{
+    if (QMessageBox::warning(this, "Supprimer le projet",
+            "Supprimer définitivement " + m_projet.code + " — " + m_projet.nom + ", ses tâches et leurs heures ?",
+            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) return;
+    const ResultatProjet r = ProjetControleur().supprimer(m_projet.id);
+    if (r != ResultatProjet::Succes) {
+        QMessageBox::warning(this, "Suppression", ProjetControleur::message(r));
+        return;
+    }
+    emit projetSupprime();
+}
+
+void EcranDetailProjet::enregistrerGabarit()
+{
+    bool ok = false;
+    const QString nom = QInputDialog::getText(this, "Enregistrer comme gabarit", "Nom du gabarit :",
+                                              QLineEdit::Normal, m_projet.nom, &ok);
+    if (!ok) return;
+    const ResultatGabarit r = GabaritControleur().enregistrerProjet(m_projet.id, nom);
+    if (r == ResultatGabarit::Succes)
+        QMessageBox::information(this, "Gabarit", "Le gabarit « " + nom.trimmed() + " » est enregistré (écran Modèles).");
+    else
+        QMessageBox::warning(this, "Gabarit", GabaritControleur::message(r));
 }

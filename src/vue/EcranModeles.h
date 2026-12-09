@@ -1,18 +1,31 @@
 #pragma once
+
+#include <QList>
 #include <QWidget>
+#include "modele/Gabarit.h"
 
-namespace Ui { class EcranModeles; }
+class QLineEdit;
+class QTableWidget;
+class QTreeWidget;
 
-// VUE : Modèles (gabarits) de projets (US-18, US-19)
-// Sprint 3 : données fictives seulement (elles sont écrites dans EcranModeles.ui).
-class EcranModeles : public QWidget
-{
+// Modèles (gabarits) de projets (mockup figure 8, US-18 et US-19).
+class EcranModeles : public QWidget {
     Q_OBJECT
-
 public:
-    explicit EcranModeles(QWidget *parent = nullptr);
-    ~EcranModeles();
+    explicit EcranModeles(QWidget* parent = nullptr);
+    void recharger();
+
+signals:
+    void projetChoisi(int idProjet);
 
 private:
-    Ui::EcranModeles *ui;
+    void filtrer();
+    void apercu(int idModele);
+    void creerProjet(const Gabarit& g);
+    void supprimer(const Gabarit& g);
+
+    QList<Gabarit> m_gabarits;
+    QLineEdit* m_recherche;
+    QTableWidget* m_table;
+    QTreeWidget* m_apercu;
 };

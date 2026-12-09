@@ -4,9 +4,14 @@
 #include <QMap>
 #include "controleur/Routeur.h"
 
+class EcranApprobations;
 class EcranConnexion;
 class EcranDetailProjet;
+class EcranFeuilleTemps;
+class EcranMesTaches;
+class EcranModeles;
 class EcranProjets;
+class EcranTableauBord;
 class EcranUtilisateurs;
 class QButtonGroup;
 class QLabel;
@@ -28,7 +33,6 @@ public:
 
 private:
     void construireMenu();
-    QWidget* pageAVenir(const QString& titre);
 
     QStackedWidget* m_racine;        // connexion | espace de travail
     EcranConnexion* m_connexion;
@@ -42,4 +46,10 @@ private:
     EcranProjets* m_projets;
     EcranDetailProjet* m_detail;
     EcranUtilisateurs* m_utilisateurs;
+    // Sprint 5.
+    EcranMesTaches* m_mesTaches;
+    EcranFeuilleTemps* m_feuille;
+    EcranApprobations* m_approbations;
+    EcranTableauBord* m_tableauBord;
+    EcranModeles* m_modeles;
 };
