@@ -27,6 +27,11 @@ public:
     // Supprime une demande (seulement si elle est encore en attente).
     bool refuser(int id);
 
+    // Sprint 5 (US-05, US-03).
+    bool modifier(int id, const QString& nom, const QString& prenom, const QString& courriel, Role role);
+    bool desactiver(int id);
+    bool changerMotDePasse(int id, const QString& motDePasse);
+
     // Vide si tout va bien, sinon le message d'erreur de MySQL.
     QString derniereErreur() const { return m_erreur; }
 

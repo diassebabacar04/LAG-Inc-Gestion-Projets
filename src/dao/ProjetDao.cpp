@@ -91,3 +91,35 @@ int ProjetDao::creer(const Projet& projet)
     if (!q.exec()) { m_erreur = q.lastError().text(); return 0; }
     return q.lastInsertId().toInt();
 }
+
+bool ProjetDao::changerStatut(int id, const QString& statut)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("UPDATE projet SET statut = :statut WHERE id_projet = :id");
+    q.bindValue(":statut", statut);
+    q.bindValue(":id", id);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return true;
+}
+
+bool ProjetDao::supprimer(int id)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("DELETE FROM projet WHERE id_projet = :id");
+    q.bindValue(":id", id);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return q.numRowsAffected() == 1;
+}
+
+bool ProjetDao::lierGabarit(int idProjet, int idModele)
+{
+    m_erreur.clear();
+    QSqlQuery q(BaseDeDonnees::connexion());
+    q.prepare("UPDATE projet SET id_modele = :modele WHERE id_projet = :id");
+    q.bindValue(":modele", idModele);
+    q.bindValue(":id", idProjet);
+    if (!q.exec()) { m_erreur = q.lastError().text(); return false; }
+    return true;
+}

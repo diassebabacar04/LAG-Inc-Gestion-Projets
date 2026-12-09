@@ -16,6 +16,11 @@ public:
     // Retourne l'id du nouveau projet, 0 si erreur.
     int creer(const Projet& projet);
 
+    // Sprint 5.
+    bool changerStatut(int id, const QString& statut);   // Actif, EnAttente, Complete
+    bool supprimer(int id);                               // les tâches et heures partent avec (cascade)
+    bool lierGabarit(int idProjet, int idModele);
+
     QString derniereErreur() const { return m_erreur; }
 
 private:

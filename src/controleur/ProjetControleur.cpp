@@ -62,7 +62,31 @@ QString ProjetControleur::message(ResultatProjet resultat)
     case ResultatProjet::CodeDejaUtilise: return "Ce code de projet existe déjà.";
     case ResultatProjet::DatesInvalides:  return "La date de fin doit être après la date de début.";
     case ResultatProjet::HeuresInvalides: return "Les heures prévues ne peuvent pas être négatives.";
+    case ResultatProjet::ProjetActif:     return "Un projet Actif ne peut pas être supprimé. Changez d'abord son statut.";
+    case ResultatProjet::StatutInvalide:  return "Statut inconnu.";
     case ResultatProjet::ErreurBD:        return "Impossible de joindre la base de données.";
     }
     return "";
+}
+
+bool ProjetControleur::peutModifier(const Projet& projet)
+{
+    const Session& s = Session::instance();
+    return estResponsable(projet) || (s.estConnecte() && s.utilisateur().role == Role::Administrateur);
+}
+
+ResultatProjet ProjetControleur::changerStatut(int idProjet, const QString& statut)
+{
+    const auto projet = ouvrir(idProjet);
+    if (!projet || !peutModifier(*projet)) return ResultatProjet::NonAutorise;
+    if (statut != "Actif" && statut != "EnAttente" && statut != "Complete") return ResultatProjet::StatutInvalide;
+    return ProjetDao().changerStatut(idProjet, statut) ? ResultatProjet::Succes : ResultatProjet::ErreurBD;
+}
+
+ResultatProjet ProjetControleur::supprimer(int idProjet)
+{
+    const auto projet = ouvrir(idProjet);
+    if (!projet || !peutModifier(*projet)) return ResultatProjet::NonAutorise;
+    if (projet->statut == "Actif") return ResultatProjet::ProjetActif;
+    return ProjetDao().supprimer(idProjet) ? ResultatProjet::Succes : ResultatProjet::ErreurBD;
 }
